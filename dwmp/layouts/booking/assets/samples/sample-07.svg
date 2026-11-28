@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#e3efe0"/><stop offset="1" stop-color="#a8cfa0"/></linearGradient></defs>
+  <rect width="600" height="700" fill="url(#g)"/>
+  <circle cx="208" cy="284" r="74" fill="#fff" opacity="0.15"/><circle cx="340" cy="505" r="89" fill="#fff" opacity="0.17"/><circle cx="437" cy="619" r="106" fill="#fff" opacity="0.22"/><circle cx="262" cy="340" r="116" fill="#fff" opacity="0.22"/><circle cx="214" cy="55" r="60" fill="#fff" opacity="0.20"/><circle cx="425" cy="516" r="115" fill="#fff" opacity="0.19"/><circle cx="124" cy="166" r="101" fill="#fff" opacity="0.09"/>
+  <ellipse cx="300" cy="500" rx="150" ry="22" fill="#000" opacity=".08"/>
+  <text x="300" y="445" font-size="250" text-anchor="middle" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">📚</text>
+  <g font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"><text x="104" y="142" font-size="51" text-anchor="middle" transform="rotate(8 104 142)">🔖</text><text x="502" y="257" font-size="57" text-anchor="middle" transform="rotate(2 502 257)">🔖</text><text x="102" y="380" font-size="53" text-anchor="middle" transform="rotate(-2 102 380)">🔖</text><text x="493" y="507" font-size="50" text-anchor="middle" transform="rotate(-10 493 507)">🔖</text></g>
+  <text x="300" y="666" font-size="22" letter-spacing="5" text-anchor="middle" fill="#3f1229" opacity=".55" font-family="ui-monospace,Consolas,monospace">SAMPLE PHOTO</text>
+</svg>

@@ -299,7 +299,9 @@ class SecretRoom {
   // ---------- photo carousel: her selfie first (if she took one), then CONFIG.room.photos
   buildSlides() {
     const photos = [...CONFIG.room.photos];
-    if (this.app.portrait.url) photos.unshift({ src: this.app.portrait.url, caption: "The cutest applicant 📸" });
+    // The demo shows a set photo here (CONFIG.room.applicantPhoto); real pages show the selfie from the photo booth
+    const first = CONFIG.room.applicantPhoto || this.app.portrait.url;
+    if (first) photos.unshift({ src: first, caption: "The cutest applicant 📸" });
 
     this.track.innerHTML = "";
     this.dots.innerHTML = "";

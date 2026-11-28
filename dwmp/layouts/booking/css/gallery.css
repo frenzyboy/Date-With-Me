@@ -144,3 +144,31 @@ body.lb-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .fan.spread .fan-stamp { opacity: 1; }
 }
+
+/* ---------- photo pile: messy stack of Polaroids, swipe or tap the top one away */
+.pile {
+  position: relative; justify-self: center; width: min(260px, 70vw); aspect-ratio: 5 / 6.4; margin: 14px 0 6px;
+  touch-action: pan-y; outline: none;
+}
+.pile:focus-visible { box-shadow: 0 0 0 3px var(--accent); border-radius: 6px; }
+.pile-card {
+  --r: 0deg; --x: 0px; --dx: 0px; --dy: 0px; --dr: 0deg; --tx: 0%; --tr: 0deg;
+  position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; gap: 6px; padding: 10px 10px 0;
+  background: #fff; border-radius: 4px; box-shadow: 0 10px 22px -12px rgba(63, 18, 41, .55);
+  transform: translate(calc(var(--x) + var(--dx) + var(--tx)), var(--dy)) rotate(calc(var(--r) + var(--tr) + var(--dr)));
+  transition: transform .35s cubic-bezier(.2, .8, .3, 1), opacity .35s;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pile-card img { min-height: 0; border-radius: 2px; background: #f3e6ea; }
+.pile-card .pile-cap { padding: 4px 2px 12px; text-align: center; font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive; font-size: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pile-card.is-top { cursor: grab; }
+.pile-card.dragging { transition: none; cursor: grabbing; }
+.pile-card.tossed { opacity: 0; }
+.pile-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pile-count { font-variant-numeric: tabular-nums; }
+.pile-zoom { padding: 8px 14px; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .pile-card { transition: none; } }
+/* "Stack them again": in the middle of the empty pile */
+.pile-again { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; white-space: nowrap; }
+.pile-card.drop-in { animation: pile-drop .45s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+@keyframes pile-drop { from { opacity: 0; translate: 0 -40px; scale: 1.08; } }

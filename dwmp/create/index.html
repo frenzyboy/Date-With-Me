@@ -86,21 +86,107 @@
     <div class="list" id="pickupList"></div>
   </section>
 
-  <!-- 6. Secret room -->
+  <!-- 6. Secret room: what's in it (data.show) and the texts of each part (data-part groups hide with their tick box) -->
   <section class="card part">
     <h2><span class="num">6</span> The secret room</h2>
-    <p class="small">Opens after they say yes. Leave an empty line between paragraphs.</p>
-    <label class="field"><span class="label">The letter</span>
-      <textarea data-k="letter" data-split="para" rows="8"></textarea></label>
-    <label class="field"><span class="label">A little about you</span>
-      <textarea data-k="meNote" rows="3"></textarea></label>
-    <div class="field"><span class="label">Reasons you like them (flip cards)</span>
+    <p class="small">Opens after they say yes. Untick anything you don't want in the room. Leave an empty line between paragraphs.</p>
+    <label class="field"><span class="label">Room title</span>
+      <input type="text" data-k="roomTitle" maxlength="80"></label>
+    <label class="field"><span class="label">Line under the title</span>
+      <input type="text" data-k="roomIntro" maxlength="200"></label>
+    <div class="field"><span class="label">What's in the room</span>
+      <div class="toggles" id="roomToggles"></div></div>
+
+    <div class="room-part" data-part="notice">
+      <h3>📜 Official notice</h3>
+      <label class="field"><span class="label">Notice lines (one paragraph each)</span>
+        <textarea data-k="notice" data-split="para" rows="5"></textarea></label>
+    </div>
+    <div class="room-part" data-part="letter">
+      <h3>💌 The sealed letter</h3>
+      <label class="field"><span class="label">The letter</span>
+        <textarea data-k="letter" data-split="para" rows="8"></textarea></label>
+    </div>
+    <!-- Photos: one group per photo section, each with the number of spots its design has.
+         Empty spots show sample pictures. Filled by renderPhotos() in js/create.js. -->
+    <p class="help photo-help" data-photo-help>📸 <b>Photos:</b> tap <b>🖼️ Choose</b> to pick a photo from your gallery. Every spot you leave empty shows a cute sample picture instead, so fill as many as you like. Photos you choose are stored on this site so the other person can see them; anyone with your page's link can open them.
+      <span class="upload-off" data-upload-note><br>⚠️ Adding photos only works on the published site. Here, every spot shows a sample picture.</span></p>
+    <div class="room-part photo-part" data-part="wall">
+      <h3>🖼️ Photo wall <span class="need">9 photos</span></h3>
+      <p class="small photo-count" id="count-wall"></p>
+      <div class="list" id="photos-wall"></div>
+    </div>
+    <div class="room-part photo-part" data-part="instant">
+      <h3>📷 Instant photos <span class="need">4 photos</span></h3>
+      <p class="help">They start dark and develop when tapped.</p>
+      <p class="small photo-count" id="count-instant"></p>
+      <div class="list" id="photos-instant"></div>
+    </div>
+    <div class="room-part photo-part" data-part="outfits">
+      <h3>👗 Outfit cards <span class="need">3 photos</span></h3>
+      <p class="help">Three fanned cards that spread out when tapped.</p>
+      <p class="small photo-count" id="count-outfits"></p>
+      <div class="list" id="photos-outfits"></div>
+    </div>
+    <div class="room-part photo-part" data-part="pile">
+      <h3>📸 Camera roll pile <span class="need">1 to 20 photos</span></h3>
+      <p class="help">A messy stack they swipe through. With no photos here, it shows all the sample pictures.</p>
+      <p class="small photo-count" id="count-pile"></p>
+      <div class="list" id="photos-pile"></div>
+      <div class="pile-add">
+        <button class="btn small add pick-many" type="button" id="addPileGallery">🖼️ Add from gallery</button>
+      </div>
+    </div>
+    <div class="room-part photo-part" data-part="scratch">
+      <h3>✨ Scratch card <span class="need">1 photo</span></h3>
+      <p class="help">Hidden under a layer they scratch off with a finger. Save a good one for this.</p>
+      <p class="small photo-count" id="count-scratch"></p>
+      <div class="list" id="photos-scratch"></div>
+    </div>
+    <div class="room-part" data-part="reasons">
+      <h3>🃏 Reasons you like them (flip cards)</h3>
       <div class="list" id="reasonList"></div>
-      <button class="btn small ghost add" type="button" data-add="reasons">+ Add a reason</button></div>
-    <label class="field"><span class="label">Behind the door "you don't need to open this one"</span>
-      <textarea data-k="door" data-split="para" rows="5"></textarea></label>
-    <label class="field"><span class="label">Behind the last door</span>
-      <textarea data-k="lastDoor" data-split="para" rows="5"></textarea></label>
+      <button class="btn small ghost add" type="button" data-add="reasons">+ Add a reason</button>
+    </div>
+    <div class="room-part" data-part="date">
+      <h3>📅 About our date</h3>
+      <label class="field"><span class="label">Note about the date</span>
+        <textarea data-k="dateNote" rows="3"></textarea>
+        <span class="help">You can use <code>{activity}</code>, <code>{date}</code> and <code>{time}</code> for what they picked.</span></label>
+    </div>
+    <div class="room-part" data-part="me">
+      <h3>🙋 A little about you</h3>
+      <label class="field"><span class="label">About you</span>
+        <textarea data-k="meNote" rows="3"></textarea></label>
+    </div>
+    <div class="room-part" data-part="prank">
+      <h3>🐸 The prank door</h3>
+      <p class="help">It won't open until they tap it 5 times, then a frog says sorry.</p>
+      <label class="field"><span class="label">What the frog says</span>
+        <textarea data-k="prankReveal" rows="2"></textarea></label>
+    </div>
+    <div class="room-part" data-part="door">
+      <h3>🚪 The door "you don't need to open this one"</h3>
+      <div class="knock-row">
+        <label class="field"><span class="label">Knock knock. Who's there?</span>
+          <input type="text" data-k="doorKnock.who" maxlength="40" placeholder="{me}"></label>
+        <label class="field"><span class="label">… who? (the punchline)</span>
+          <input type="text" data-k="doorKnock.punch" maxlength="200"></label>
+      </div>
+      <label class="field"><span class="label">The message behind it</span>
+        <textarea data-k="door" data-split="para" rows="5"></textarea></label>
+    </div>
+    <div class="room-part" data-part="lastDoor">
+      <h3>✨ The last door</h3>
+      <div class="knock-row">
+        <label class="field"><span class="label">Knock knock. Who's there?</span>
+          <input type="text" data-k="lastKnock.who" maxlength="40" placeholder="Real"></label>
+        <label class="field"><span class="label">… who? (the punchline)</span>
+          <input type="text" data-k="lastKnock.punch" maxlength="200"></label>
+      </div>
+      <label class="field"><span class="label">The message behind it</span>
+        <textarea data-k="lastDoor" data-split="para" rows="5"></textarea></label>
+    </div>
   </section>
 
   <!-- 7. Terms -->
@@ -114,29 +200,48 @@
   <section class="card part">
     <h2><span class="num">8</span> Extras</h2>
     <label class="check"><input type="checkbox" data-k="music"> <span>Play the background song 🎵</span></label>
-    <label class="field"><span class="label">Photo links for the exhibit wall (optional)</span>
-      <textarea data-k="photos" data-split="line" rows="3" placeholder="https://…/photo.jpg (one per line, up to 9)"></textarea>
-      <span class="help">Links must start with https:// and point straight to an image. Photos can't be uploaded yet; with no links, the photo wall is simply left out.</span></label>
   </section>
 
   <!-- Result -->
   <section class="card part result" id="result">
     <h2>💌 Your link</h2>
+    <p class="link-wait" id="linkWait" hidden>Your link shows up here once you've done these. Tap one to go there:</p>
     <ul class="problems" id="problems" aria-live="polite"></ul>
     <div id="linkBox" hidden>
       <textarea id="linkOut" rows="3" readonly aria-label="Your link"></textarea>
       <p class="small" id="linkInfo"></p>
       <div class="cta-row">
         <button class="btn" id="copyBtn" type="button">Copy link 📋</button>
-        <a class="btn ghost" id="previewBtn" href="#" target="_blank" rel="noopener">Preview 👀</a>
         <button class="btn ghost" id="shareBtn" type="button" hidden>Share 📤</button>
       </div>
       <p class="small" id="copyNote" aria-live="polite"></p>
+      <p class="small">Or <a id="previewBtn" href="#" target="_blank" rel="noopener">open it in a new tab</a>.</p>
       <p class="small warn">Test it yourself before sending. Anyone with the link can open the page, but only someone who knows the secret word gets past the bear.</p>
     </div>
-    <button class="btn small ghost reset" id="resetBtn" type="button">Start from scratch</button>
+    <div class="result-foot">
+      <button class="btn small ghost" id="resetBtn" type="button">Start from scratch</button>
+      <button class="btn small" id="testBtn" type="button">Test it here 👀</button>
+    </div>
   </section>
 </main>
+
+<!-- Test it here: the page they made, in a phone-sized frame -->
+<div class="tester" id="tester" role="dialog" aria-modal="true" aria-labelledby="testerTitle" hidden>
+  <div class="tester-box">
+    <div class="tester-bar">
+      <div class="tester-info">
+        <strong id="testerTitle">Testing your page</strong>
+        <span class="small" id="testerWord"></span>
+      </div>
+      <div class="tester-actions">
+        <button class="btn small ghost" id="testRoom" type="button" title="Skip the booking and open the secret room">Secret room 🔐</button>
+        <button class="btn small ghost" id="testRestart" type="button">Start over 🔄</button>
+        <button class="btn small" id="testClose" type="button">Close ✕</button>
+      </div>
+    </div>
+    <div class="tester-phone"><iframe id="testFrame" title="Your page, as they will see it"></iframe></div>
+  </div>
+</div>
 
 <footer class="foot">
   <p>Made with 💗 by Date With Me, Please!</p>

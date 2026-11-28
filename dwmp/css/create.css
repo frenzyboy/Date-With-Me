@@ -59,7 +59,7 @@ input.emo { text-align: center; padding-inline: 4px; }
 #linkOut { font: 500 13px var(--mono); word-break: break-all; }
 .result .cta-row { margin-top: 12px; }
 .warn { margin-top: 10px; }
-.reset { justify-self: start; margin-top: 4px; }
+.result-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 4px; }
 
 @media (max-width: 560px) {
   .part { padding: 16px; }
@@ -68,3 +68,93 @@ input.emo { text-align: center; padding-inline: 4px; }
   .row-item .wide { grid-column: 1 / -1; }
   #dateList .row-item > :nth-child(3) { grid-column: 2; }
 }
+
+/* Secret room part: tick boxes and one group of fields per room section */
+.toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.toggle { padding: 9px 12px; background: #fff7f9; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; }
+.toggle:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.room-part { display: grid; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.room-part h3 { font-size: 17px; }
+.knock-row { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+@media (max-width: 560px) {
+  .toggles, .knock-row { grid-template-columns: 1fr; }
+}
+
+/* Test it here: dark backdrop, toolbar, the page in a phone-sized frame */
+html.testing { overflow: hidden; }
+.tester {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(63, 18, 41, .72); backdrop-filter: blur(4px);
+}
+.tester-box { display: grid; grid-template-rows: auto 1fr; gap: 12px; width: min(440px, 100%); height: 100%; max-height: 900px; }
+.tester-bar { display: grid; gap: 8px; padding: 12px 14px; background: var(--card); border-radius: 16px; }
+.tester-info { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.tester-info .small { font-family: var(--mono); color: var(--accent); }
+.tester-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tester-actions .btn { padding: 7px 12px; font-size: 14px; box-shadow: none; }
+.tester-actions .btn:hover { transform: none; box-shadow: none; }
+.tester-actions #testClose { margin-left: auto; }
+.tester-phone { min-height: 0; border: 8px solid #1f0f17; border-radius: 30px; overflow: hidden; background: #fbe3e9; box-shadow: 0 30px 60px -30px #000; }
+.tester-phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 560px) {
+  .tester { padding: env(safe-area-inset-top, 0px) 0 0; }
+  .tester-box { width: 100%; max-height: none; gap: 0; }
+  .tester-bar { border-radius: 0; }
+  .tester-phone { border: 0; border-radius: 0; }
+}
+
+/* Link not ready yet: what's missing, each one a button to its field */
+.link-wait { font-weight: 700; }
+.problems { list-style: none; padding: 0; display: grid; gap: 6px; }
+.problems .jump {
+  width: 100%; text-align: left; font: 700 15px var(--body); color: var(--accent); cursor: pointer;
+  background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 12px; padding: 9px 12px;
+}
+.problems .jump:hover { background: #fcd0dc; }
+.problems .soft .jump { color: var(--muted); background: #fff7f9; border-color: var(--line); font-weight: 600; }
+/* the field they jumped to blinks once */
+.attention { animation: attention 1.2s ease-out; }
+@keyframes attention { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 4px transparent; } }
+@media (prefers-reduced-motion: reduce) { .attention { animation: none; outline: 3px solid var(--accent); } }
+
+/* Photo spots: [no][thumb][Choose][caption][×], upload messages below.
+   Photos only come from the gallery (uploaded to the site); Choose is greyed out where that doesn't work. */
+.photo-help { padding: 10px 12px; background: #fff7f9; border: 1px dashed var(--line); border-radius: 12px; }
+.upload-off { color: var(--accent); font-weight: 700; }
+.need { margin-left: 6px; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+.photo-count { font-weight: 700; }
+.photo-row { display: grid; grid-template-columns: 22px 52px auto minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; }
+.photo-row > .slot-no { grid-column: 1; grid-row: 1; font: 500 12px var(--mono); color: var(--muted); text-align: right; }
+.photo-row > .thumb { grid-column: 2; grid-row: 1; }
+.photo-row > .pick { grid-column: 3; grid-row: 1; }
+.photo-row > .cap { grid-column: 4; grid-row: 1; padding: 8px 10px; font-size: 15px; }
+.photo-row > .remove { grid-column: 5; grid-row: 1; }
+.photo-row > .up-note { grid-column: 3 / -1; grid-row: 2; }
+.thumb {
+  width: 52px; height: 52px; border-radius: 10px; overflow: hidden; display: grid; place-items: center;
+  background: repeating-linear-gradient(45deg, #fdeef2 0 6px, #fff7f9 6px 12px); border: 1px solid var(--line);
+  font: 800 18px var(--body); color: var(--muted);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb.bad { background: #fde0e8; color: var(--accent); border-color: var(--accent); }
+.thumb.busy { animation: busy 1s ease-in-out infinite alternate; }
+@keyframes busy { to { opacity: .35; } }
+.pick {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer;
+  font: 800 14px var(--body); color: var(--accent); background: var(--card);
+  border: 1.5px solid var(--accent); border-radius: 10px; padding: 9px 12px;
+}
+.pick:hover:not(:disabled) { background: var(--accent-soft); }
+.pick:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); color: var(--muted); }
+.up-note { font-size: 13px; font-weight: 700; color: var(--accent); }
+.up-note:empty { display: none; }
+.pile-add { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 560px) {
+  /* two lines: [thumb][Choose ……… ×] / [thumb][caption] */
+  .photo-row { grid-template-columns: 18px 52px auto minmax(0, 1fr) auto; }
+  .photo-row > .slot-no, .photo-row > .thumb { grid-row: 1 / span 2; align-self: start; }
+  .photo-row > .cap { grid-column: 3 / -1; grid-row: 2; }
+  .photo-row > .up-note { grid-row: 3; }
+}
+@media (prefers-reduced-motion: reduce) { .thumb.busy { animation: none; opacity: .5; } }

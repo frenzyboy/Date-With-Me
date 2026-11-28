@@ -118,3 +118,14 @@ Written down now so phase 1 doesn't block it:
 2. Demo music: none, or should I look for a free-to-use song?
 3. Demo photos in the secret room: placeholders, or hide that section in the demo?
 4. Should the demo keep the bear names and wording as close to yours as possible, or be more neutral (anyone → anyone)?
+
+## Photo uploads (2026-11-28)
+
+The creator lets people pick photos from their phone's gallery. They are shrunk on the phone (longest side 1600 px, JPEG) and uploaded to the site itself:
+
+- `dwmp/worker.js` → copied to `dist-dwmp/_worker.js` by the build (Cloudflare Pages "advanced mode"). It handles `POST /api/photo` (store), `GET /p/<random>.jpg` (serve) and passes everything else to the static site.
+- **One-time setup on Cloudflare:** create an R2 bucket (e.g. `dwmp-photos`), then in the Pages project: Settings → Bindings → add an R2 bucket binding named `PHOTOS` pointing at it. Redeploy.
+- Photos only come from the gallery: there is no way to paste a photo link. Pages made from a link only show photos uploaded to this site (`/p/<random>.jpg`), so a link can't pull in pictures from anywhere else.
+- Without the binding (or on claude.ai / opened from disk) the Choose buttons are greyed out with a note, and every spot shows a sample picture.
+- Photo names are random and unlisted, but anyone with a page's link can open its photos. Anyone who finds the site can also upload photos (only JPEG/PNG/WebP, up to 3 MB each); add Cloudflare rate limiting if that becomes a problem.
+- Every empty photo spot shows a sample picture (`assets/samples/`, made by `tools/dwmp-photos.mjs`), never the demo's photos.

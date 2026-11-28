@@ -14,6 +14,8 @@ class App {
     $$(".js-me").forEach(el => el.textContent = CONFIG.MY_NAME);
     // Demo only: tell visitors the secret word
     if (CONFIG.DEMO_HINT) { const h = $("#demoHint"); h.textContent = CONFIG.DEMO_HINT; h.hidden = false; }
+    $("#exitDemo").hidden = !CONFIG.demo;
+    document.body.classList.toggle("is-demo", !!CONFIG.demo);
 
     // shared parts
     this.confetti = new Confetti($("#confetti"));
@@ -301,4 +303,15 @@ class App {
 // Starts once a custom link's content is applied (CONFIG_READY, js/core/custom-config.js).
 // Reachable from the browser console for testing, e.g. app.pacer.speed = 0.2
 var app;
-CONFIG_READY.then(() => { app = new App(); });
+CONFIG_READY.then(() => {
+  app = new App();
+  // Preview inside the creator page (?preview=1): the creator's "Jump to secret room" button
+  // sends "dwmp:room". Only the page that holds this one in a frame can send it.
+  if (new URLSearchParams(location.search).has("preview") && window.parent !== window) {
+    window.addEventListener("message", e => {
+      if (e.source !== window.parent || e.data !== "dwmp:room") return;
+      app.intro.skip();
+      app.room.open();
+    });
+  }
+});

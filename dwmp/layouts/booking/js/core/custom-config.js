@@ -28,6 +28,55 @@ const CustomConfig = {
     return ok ? { exact: v.exact, near: v.near, len: v.len, letter: v.letter } : null;
   },
 
+  // ---------- photos ----------
+  // Each photo section has a fixed number of spots (the pile takes 1–20). Spots the creator left
+  // empty get a sample picture (assets/samples/, made by tools/dwmp-photos.mjs), never the demo's photos.
+  SAMPLE: n => `assets/samples/sample-${String(n).padStart(2, "0")}.svg`,
+  SLOTS: { wall: 9, instant: 4, outfits: 3, scratch: 1, pile: 20 },
+  SAMPLES: {
+    wall: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n, i) => ({ n, caption: `Exhibit ${"ABCDEFGHI"[i]}: ${["coffee dates", "sunsets", "flowers, obviously", "a cat (negotiable)", "beach day", "dessert (yours)", "bookstore wandering", "fair rides", "late walks"][i]}` })),
+    instant: [[13, "Road trip playlist ready 🚗"], [14, "Sunflower season 🌻"], [15, "Window seat, perfect light"], [16, "Dressed up, just because 🎀"]].map(([n, caption]) => ({ n, caption })),
+    outfits: [[10, "10/10 OUTFIT", "Option A: dressed up"], [11, "COZY ✔", "Option B: cozy and warm"], [12, "COMFY ✔", "Option C: comfy shoes for walking"]].map(([n, stamp, caption]) => ({ n, stamp, caption })),
+    scratch: [{ n: 17, caption: "A little gift is waiting for you on the date. 💝" }]
+  },
+
+  // One photo from the link: { u: "/p/<32 hex>.jpg", c: "caption" }.
+  // Only photos uploaded to this site (dwmp/worker.js) are shown, so a link can't pull in pictures
+  // from anywhere else. Anything else (older links with pasted web links, typos) shows a sample picture.
+  photo(p) {
+    const o = p && typeof p === "object" ? p : {};
+    const src = CustomConfig.text(o.u, 60);
+    return /^\/p\/[0-9a-f]{32}\.(jpg|png|webp)$/.test(src) ? { src, caption: CustomConfig.text(o.c, 60) } : null;
+  },
+
+  gallery(c, hide) {
+    const G = CONFIG.room.gallery, S = CustomConfig.SAMPLES, out = {};
+    // c.gallery = { wall: [9 spots, null = empty], instant: [4], outfits: [3], scratch: [1], pile: [1–20] }
+    // Older links only have c.photos (one list): it fills the wall and the pile.
+    const g = c.gallery && typeof c.gallery === "object" ? c.gallery : { wall: c.photos, pile: c.photos };
+    const spots = (key) => {
+      const given = CustomConfig.list(g[key], CustomConfig.SLOTS[key]).map(CustomConfig.photo);
+      return S[key].map((def, i) => {
+        const p = given[i];
+        return p ? { src: p.src, caption: p.caption || def.fallback || "", mine: true, def } : { src: CustomConfig.SAMPLE(def.n), caption: def.caption, def };
+      });
+    };
+    if (!hide.has("wall")) out.wall = { ...G.wall, hint: "Tap any photo to look closer.",
+      photos: spots("wall").map((p, i) => ({ src: p.src, caption: p.mine ? p.caption || `Exhibit ${"ABCDEFGHI"[i]}` : p.caption })) };
+    if (!hide.has("instant")) out.instant = { ...G.instant,
+      photos: spots("instant").map((p, i) => ({ src: p.src, caption: p.mine ? p.caption || `Photo ${i + 1}` : p.caption })) };
+    if (!hide.has("outfits")) out.outfits = { ...G.outfits,
+      photos: spots("outfits").map((p, i) => ({ src: p.src, stamp: p.def.stamp, caption: p.mine ? p.caption || `Option ${"ABC"[i]}` : p.caption })) };
+    if (!hide.has("scratch")) { const [p] = spots("scratch"); out.scratch = { ...G.scratch, photo: { src: p.src, caption: p.mine ? p.caption || "💗" : p.caption } }; }
+    if (!hide.has("pile")) {
+      const mine = CustomConfig.list(g.pile, CustomConfig.SLOTS.pile).map(CustomConfig.photo).filter(Boolean);
+      out.pile = { ...G.pile, photos: mine.length
+        ? mine.map((p, i) => ({ src: p.src, caption: p.caption || `Photo ${i + 1}` }))
+        : [...S.wall, ...S.outfits, ...S.instant, ...S.scratch].map(d => ({ src: CustomConfig.SAMPLE(d.n), caption: d.caption.replace(/^Exhibit .: /, "") })) };
+    }
+    return out;
+  },
+
   apply(c) {
     const T = CustomConfig.text, L = CustomConfig.lines;
     const lock = CustomConfig.lock(c.lock);
@@ -38,6 +87,7 @@ const CustomConfig = {
     CONFIG.SECOND_NAME = "";
     CONFIG.NAME_LOCK = lock;
     CONFIG.DEMO_HINT = "";
+    CONFIG.demo = false;
     CONFIG.finalQuestion = T(c.question, 120, CONFIG.finalQuestion);
     const junior = CONFIG.bearName.ideas.find(i => i.id === "junior");
     if (junior) junior.t = `${CONFIG.MY_NAME} Jr.`;
@@ -72,6 +122,19 @@ const CustomConfig = {
 
     // Secret room texts
     const R = CONFIG.room;
+    R.title = T(c.roomTitle, 80, R.title);
+    R.intro = T(c.roomIntro, 200, R.intro);
+    const notice = L(c.notice, 6, 300);
+    if (notice.length) R.notice.lines = notice;
+    R.dateNote = T(c.dateNote, 600, R.dateNote);
+    R.prank.reveal = T(c.prankReveal, 300, R.prank.reveal);
+    // Knock-knock: they only pick "who" and the punchline; the rest is the joke's fixed shape
+    const knock = (k, fallback) => {
+      const who = T(k && k.who, 40).replace(/[.!?]+$/, ""), punch = T(k && k.punch, 200);
+      return who && punch ? ["Knock knock. 🚪", "Who's there?", who + ".", who + " who?", punch] : fallback;
+    };
+    R.door.knock = knock(c.doorKnock, R.door.knock);
+    R.lastDoor.knock = knock(c.lastKnock, R.lastDoor.knock);
     R.meNote = T(c.meNote, 600, R.meNote);
     const letter = L(c.letter, 12, 800);
     if (letter.length) R.letter = letter;
@@ -85,9 +148,19 @@ const CustomConfig = {
     const terms = L(c.terms, 15, 300);
     if (terms.length) CONFIG.terms = terms;
 
-    // Photos: only https links, shown on the exhibit wall. The demo photos never show on a custom link.
-    const photos = CustomConfig.list(c.photos, 9).map(u => T(u, 500)).filter(u => /^https:\/\/[^\s"'()]+$/i.test(u));
-    R.gallery = photos.length ? { wall: { ...R.gallery.wall, photos: photos.map((src, i) => ({ src, caption: `Exhibit ${"ABCDEFGHI"[i]}` })) } } : {};
+    // Which room sections to leave out (ticked off on the creator page)
+    const hide = new Set(CustomConfig.list(c.hide, 20).filter(k => typeof k === "string"));
+
+    R.gallery = CustomConfig.gallery(c, hide);
+    R.applicantPhoto = null;   // real pages show the visitor's own selfie in the carousel
+
+    // Hide the room sections that were ticked off (the photo sections hide themselves when empty)
+    const sections = { notice: "noticeTitle", letter: "letterTitle", countdown: "countTitle", reasons: "reasonsTitle",
+      date: "roomDateTitle", me: "roomMeTitle", prank: "prankTitle", door: "doorTitle", lastDoor: "lastDoorTitle" };
+    Object.entries(sections).forEach(([k, id]) => {
+      const el = document.getElementById(id), box = el && el.closest("article");
+      if (box && hide.has(k)) box.hidden = true;
+    });
 
     if (c.music === false) {
       const a = document.getElementById("bgm"), b = document.getElementById("musicBtn");

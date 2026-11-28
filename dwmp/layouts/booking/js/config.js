@@ -9,6 +9,8 @@ const CONFIG = {
   // The secret word for the welcome checkpoint (not case sensitive). In the demo it's shown on the gate.
   SECOND_NAME: "Demo",
   MY_NAME: "Alex",
+  // Demo mode: shows the "Exit demo" button (custom links turn it off)
+  demo: true,
   // Shown on the gate so demo visitors know what to type ("" to hide it)
   DEMO_HINT: "Demo mode: the secret word is “Demo” 🤫",
   // The big question, typed after "So, {first name}…"
@@ -280,7 +282,10 @@ CONFIG.room = {
     { front: "📞", back: "Every \"quick chat\" with you turns into hours, and I never want it to end." },
     { front: "✨", back: "You're just you. That's more than enough." }
   ],
-  photos: []
+  photos: [],
+  // Demo only: the "cutest applicant" photo at the start of the carousel, shown instead of the
+  // visitor's photo booth selfie. Pages made with the creator turn this off (custom-config.js).
+  applicantPhoto: "assets/photos/model-01.webp"
 };
 
 // Photo sections in the secret room. Demo photos: assets/photos/ (test model, swap before going public).
@@ -315,6 +320,19 @@ CONFIG.room.gallery = (() => {
         { src: outfits[1], stamp: "DRESS CODE: EXCEEDED", caption: "The dress code was not ready for this" },
         { src: outfits[2], stamp: "TOO GOOD ⚠️", caption: "Security alert: too good-looking" }
       ]
+    },
+    // A messy pile of Polaroids: swipe or tap the top one to toss it and see the next
+    pile: {
+      title: "The whole camera roll",
+      hint: "Swipe or tap the top photo to toss it aside 📸",
+      count: "Photo {n} of {total}",
+      done: "That's all {total} photos! 📸",
+      again: "Stack them again 🔄",
+      zoom: "Look closer 🔍",
+      photos: range(1, 17).map((src, i) => ({ src, caption: [
+        "Exhibit A, again", "Still cute", "Okay, this one's my favorite", "No, wait, this one", "Golden hour", "Candid. Perfect.",
+        "That smile, though", "Caught you looking", "Main character energy", "Outfit: approved", "Cozy mode", "Ready to go",
+        "Shy mode: on 🙈", "Passenger princess", "Window light", "11/10", "Saving the best for last 💗"][i] }))
     },
     scratch: {
       title: "One last surprise",

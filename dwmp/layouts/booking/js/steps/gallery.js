@@ -178,6 +178,7 @@ class Gallery {
       this.buildWall();
       this.buildInstant();
       this.buildFan();
+      this.buildPile();
       this.buildScratch();
       this.watch();
       this.built = true;
@@ -276,6 +277,129 @@ class Gallery {
       });
       fan.appendChild(b);
     });
+  }
+
+  // ---------- photo pile: a messy stack of Polaroids. Swipe or tap the top one to toss it away.
+  // When every photo is gone, a button in the middle stacks them all up again.
+  // The top card is the last card that isn't hidden.
+  buildPile() {
+    const c = this.cfg.pile, box = this.head("#galPile", c);
+    if (!box) return;
+    const list = this.list(c.photos), pile = $("#pile", box), count = $("#pileCount", box), zoom = $("#pileZoom", box);
+    const total = list.length;
+    let top = 0, busy = false;   // top = index (in list) of the photo on top
+    let lean = 1, tapDir = 1;              // cards lean left/right in turn; taps toss left/right in turn
+    // Each card placed leans to the other side than the one before, so photos peek out on both sides
+    const place = card => {
+      lean = -lean;
+      card.style.setProperty("--r", `${(lean * (2 + Math.random() * 6)).toFixed(1)}deg`);
+      card.style.setProperty("--x", `${(lean * (6 + Math.random() * 12)).toFixed(0)}px`);
+    };
+
+    // Build in reverse so photo 1 ends up on top
+    const cards = [];
+    for (let i = total - 1; i >= 0; i--) {
+      const card = Object.assign(document.createElement("div"), { className: "pile-card" });
+      card.dataset.i = i;
+      place(card);
+      const cap = Object.assign(document.createElement("span"), { className: "pile-cap", textContent: list[i].caption });
+      card.append(this.img(list[i].src, list[i].caption), cap);
+      pile.appendChild(card);
+      cards.push(card);
+    }
+    // Shown in the middle once every photo is tossed
+    const again = Object.assign(document.createElement("button"), { type: "button", className: "btn pile-again", textContent: this.text(c.again || "Stack them again 🔄") });
+    again.hidden = true;
+    pile.appendChild(again);
+
+    const topCard = () => cards.filter(el => !el.hidden).pop() || null;
+    const update = () => {
+      const card = topCard();
+      top = card ? Number(card.dataset.i) : 0;
+      count.textContent = card
+        ? this.text(c.count || "").replace("{n}", top + 1).replace("{total}", total)
+        : this.text(c.done || "").replace("{total}", total);
+      zoom.hidden = !card;
+      again.hidden = !!card;
+      cards.forEach(el => el.classList.toggle("is-top", el === card));
+    };
+    // Bring every photo back, photo 1 on top, each dropping in one after another
+    again.addEventListener("click", () => {
+      this.app.sfx.pop();
+      cards.forEach((el, k) => {
+        place(el);
+        el.hidden = false;
+        if (!reduceMotion) { el.style.animationDelay = `${(cards.length - 1 - k) * 25}ms`; restart(el, "drop-in"); }
+      });
+      update();
+      pile.focus({ preventScroll: true });
+    });
+    zoom.textContent = this.text(c.zoom || "Look closer 🔍");
+    zoom.addEventListener("click", () => this.lightbox.open(list, top));
+
+    // Toss the top card off to one side; it stays gone until the pile is stacked again
+    const toss = (card, dir) => {
+      if (busy || !card) return;
+      busy = true;
+      this.app.sfx.pop();
+      card.classList.remove("dragging");
+      card.style.setProperty("--tx", `${dir * 130}%`);
+      card.style.setProperty("--tr", `${dir * 28}deg`);
+      card.classList.add("tossed");
+      const done = () => {
+        card.hidden = true;
+        card.classList.remove("tossed", "drop-in");
+        ["--dx", "--dy", "--dr", "--tx", "--tr"].forEach(v => card.style.removeProperty(v));
+        busy = false;
+        update();
+        if (!topCard()) again.focus({ preventScroll: true });
+      };
+      if (reduceMotion) done(); else setTimeout(done, 380);
+    };
+
+    // Drag the top card; a short tap tosses it too
+    let drag = null;
+    pile.addEventListener("pointerdown", e => {
+      const card = e.target.closest(".pile-card");
+      if (!card || card !== topCard() || busy) return;
+      // Touch: leave it to the browser, so an up/down drag still scrolls the page (touch-action: pan-y)
+      // and only sideways drags move the photo. Mouse: stop the image from being dragged out.
+      if (e.pointerType === "mouse") { e.preventDefault(); card.setPointerCapture(e.pointerId); }
+      drag = { card, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+      card.classList.add("dragging");
+    });
+    pile.addEventListener("pointermove", e => {
+      if (!drag) return;
+      drag.dx = e.clientX - drag.x;
+      drag.dy = e.clientY - drag.y;
+      drag.card.style.setProperty("--dx", `${drag.dx}px`);
+      drag.card.style.setProperty("--dy", `${drag.dy}px`);
+      drag.card.style.setProperty("--dr", `${(drag.dx * 0.06).toFixed(1)}deg`);
+    });
+    const end = () => {
+      if (!drag) return;
+      const { card, dx, dy } = drag;
+      drag = null;
+      const far = Math.abs(dx) > 70, tap = Math.abs(dx) < 8 && Math.abs(dy) < 8;
+      if (far) return toss(card, dx < 0 ? -1 : 1);   // a swipe goes the way it was swiped
+      if (tap) { tapDir = -tapDir; return toss(card, tapDir); }   // taps go left, right, left…
+      card.classList.remove("dragging");   // not far enough: snap back
+      ["--dx", "--dy", "--dr"].forEach(v => card.style.removeProperty(v));
+    };
+    pile.addEventListener("pointerup", end);
+    pile.addEventListener("pointercancel", () => {   // the browser took over (page scroll): snap back
+      if (!drag) return;
+      const { card } = drag;
+      drag = null;
+      card.classList.remove("dragging");
+      ["--dx", "--dy", "--dr"].forEach(v => card.style.removeProperty(v));
+    });
+    // Keyboard: arrow keys toss the top card
+    pile.tabIndex = 0;
+    pile.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); toss(topCard(), e.key === "ArrowLeft" ? -1 : 1); }
+    });
+    update();
   }
 
   // ---------- scratch to reveal

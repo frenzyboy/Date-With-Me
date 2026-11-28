@@ -9,7 +9,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@600&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/steps.css">
 <link rel="stylesheet" href="css/bear.css">
@@ -22,6 +22,8 @@
 <div class="flash" id="flash" aria-hidden="true"></div>
 
 <audio id="bgm" src="assets/music/sweet-little-loop.wav" loop preload="auto"></audio>
+<!-- Demo only: back to the Date With Me, Please! home page (shown when CONFIG.demo is true) -->
+<a class="exit-demo" id="exitDemo" href="../../index.html" hidden>← Exit demo</a>
 <button class="music-btn" id="musicBtn" type="button" aria-label="Mute music" aria-pressed="false">
   <svg class="ico-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
     <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
@@ -479,6 +481,15 @@
       <span class="label js-gal-title"></span>
       <p class="small js-gal-hint" aria-live="polite"></p>
       <div class="fan" id="fan"></div>
+    </article>
+    <article class="room-gallery" id="galPile">
+      <span class="label js-gal-title"></span>
+      <p class="small js-gal-hint" aria-live="polite"></p>
+      <div class="pile" id="pile" role="region" aria-label="Photo pile"></div>
+      <div class="pile-bar">
+        <span class="small pile-count" id="pileCount" aria-live="polite"></span>
+        <button class="btn ghost pile-zoom" id="pileZoom" type="button"></button>
+      </div>
     </article>
     <article class="room-note">
       <span class="label" id="roomDateTitle"></span>

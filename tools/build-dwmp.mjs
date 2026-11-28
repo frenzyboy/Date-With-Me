@@ -44,18 +44,21 @@ function checkClean(name, html) {
   if (hit) throw new Error(`${name} contains something from the original page (${hit}). Remove it and build again.`);
 }
 
-fs.rmSync(dist, { recursive: true, force: true });
+// Empty dist-dwmp/ instead of deleting it: Windows refuses to delete a folder that another
+// program (a terminal, an editor, a local test server) has open.
+fs.mkdirSync(dist, { recursive: true });
+for (const entry of fs.readdirSync(dist)) fs.rmSync(path.join(dist, entry), { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "booking"), { recursive: true });
 
-// Pages link to each other by file (so they work from disk); the build serves
-// layouts/booking/ at booking/ and create/index.html at create/
-const home = inline("index.html")
-  .replaceAll('href="layouts/booking/index.html"', 'href="booking/"')
-  .replaceAll('href="create/index.html"', 'href="create/"');
-const booking = inline("layouts/booking/index.html").replaceAll('href="../../index.html"', 'href="../"');
-const create = inline("create/index.html")
-  .replaceAll('href="../index.html"', 'href="../"')
-  .replace('data-booking="../layouts/booking/index.html"', 'data-booking="../booking/"');
+// Pages link to each other by file name, so the build works from disk, on Cloudflare Pages
+// and as a claude.ai artifact. The build serves layouts/booking/ at booking/.
+// Each page gets a doctype (no quirks mode); the artifact publish strips the home page's one,
+// because the artifact wraps its main page itself.
+const page = html => `<!doctype html>\n<html lang="en">\n${html}`;
+const home = page(inline("index.html").replaceAll('href="layouts/booking/index.html"', 'href="booking/index.html"'));
+const booking = page(inline("layouts/booking/index.html").replaceAll('href="../../index.html"', 'href="../index.html"'));
+const create = page(inline("create/index.html")
+  .replace('data-booking="../layouts/booking/index.html"', 'data-booking="../booking/index.html"'));
 checkClean("home page", home);
 checkClean("booking layout", booking);
 checkClean("creator page", create);
@@ -65,8 +68,13 @@ fs.writeFileSync(path.join(dist, "booking/index.html"), booking);
 fs.writeFileSync(path.join(dist, "create/index.html"), create);
 fs.cpSync(path.join(src, "layouts/booking/assets"), path.join(dist, "booking/assets"), { recursive: true });
 
-// The demo has test photos for now: keep it out of search engines until they're swapped
+// Asks search engines not to list the site. Delete this line when you want it to be findable.
+// (With _worker.js the worker also sets this header on every response; remove it there too.)
 fs.writeFileSync(path.join(dist, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n");
 
+// Photo uploads from the creator page (Cloudflare Pages "advanced mode": dist-dwmp/_worker.js).
+// Needs an R2 bucket bound as PHOTOS; see the top of dwmp/worker.js.
+fs.copyFileSync(path.join(src, "worker.js"), path.join(dist, "_worker.js"));
+
 const kb = f => (fs.statSync(path.join(dist, f)).size / 1024).toFixed(1) + " KB";
-console.log(`dist-dwmp/index.html (${kb("index.html")}), dist-dwmp/booking/index.html (${kb("booking/index.html")}), assets and _headers written`);
+console.log(`dist-dwmp/index.html (${kb("index.html")}), dist-dwmp/booking/index.html (${kb("booking/index.html")}), assets, _headers and _worker.js written`);

@@ -197,3 +197,16 @@ input[type="text"]:disabled { opacity: .8; }
 .masthead a.made-with { text-decoration: none; }
 .masthead a.made-with:hover { color: var(--accent); }
 .demo-hint { padding: 8px 12px; border-radius: 12px; background: #fff3f6; border: 1px dashed var(--accent); color: var(--accent); text-align: center; }
+/* "Exit demo" pill, top-left (the music button is top-right). Above the envelope screen too. */
+.exit-demo {
+  position: fixed; z-index: 90;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: max(12px, calc(env(safe-area-inset-left, 0px) + 12px));
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--card); border: 1.5px solid var(--line); color: var(--accent);
+  font: 800 14px var(--body); text-decoration: none;
+  box-shadow: 0 6px 16px -10px rgba(63, 18, 41, .5);
+}
+.exit-demo:hover { border-color: var(--accent); }
+.exit-demo:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.is-demo .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 64px); }

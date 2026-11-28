@@ -1,0 +1,70 @@
+/* =========================================================
+   Date With Me, Please! · creator form (on top of home.css)
+   ========================================================= */
+.create { max-width: 760px; padding-bottom: 40px; }
+.create-head { padding: 40px 0 24px; }
+.create-head .lead { margin-top: 12px; }
+.tip { margin-top: 12px; }
+code { font-family: var(--mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 6px; }
+
+.load-link { margin-top: 18px; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 10px 14px; }
+.load-link summary { cursor: pointer; font-weight: 800; color: var(--accent); }
+.load-link .row { display: flex; gap: 8px; margin: 10px 0 6px; }
+.load-link .row input { flex: 1; }
+
+.part { padding: 22px; margin-bottom: 18px; display: grid; gap: 14px; }
+.part h2 { display: flex; align-items: center; gap: 10px; font-size: 24px; margin: 0; }
+.part h2 .num { flex: none; width: 32px; height: 32px; font-size: 17px; }
+
+.field { display: grid; gap: 6px; }
+.label { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.req { font-weight: 500; color: var(--accent); margin-left: 6px; }
+.help { font-size: 13px; color: var(--muted); }
+.help.keep { color: var(--stamp); font-weight: 700; }
+input[type="text"], input[type="url"], input[type="date"], textarea, select {
+  width: 100%; font: 600 16px var(--body); color: var(--ink);
+  background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px;
+}
+textarea { resize: vertical; line-height: 1.45; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.prefix-row { display: flex; align-items: center; gap: 8px; }
+.prefix { flex: none; font-weight: 800; color: var(--muted); }
+
+.list { display: grid; gap: 12px; }
+.item { background: #fff7f9; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.quiz-item { display: grid; gap: 10px; }
+.item-head { display: flex; justify-content: space-between; align-items: center; }
+.row-item { display: grid; grid-template-columns: 58px 1fr 1fr auto; gap: 8px; align-items: center; }
+.row-item .wide { grid-column: 1 / -2; }
+#reasonList .row-item { grid-template-columns: 58px 1fr auto; }
+#reasonList .row-item .wide { grid-column: auto; }
+#pickupList { gap: 8px; }
+input.emo { text-align: center; padding-inline: 4px; }
+.remove {
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--card);
+  color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.row-item .remove { grid-row: 1; grid-column: -2; }
+.remove:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.remove:disabled { opacity: .35; cursor: default; }
+.add { justify-self: start; }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+
+.check { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+.result { border: 2px solid var(--accent); scroll-margin-top: 80px; }
+.problems { margin: 0; padding-left: 20px; color: var(--accent); font-weight: 700; }
+.problems:empty { display: none; }
+#linkOut { font: 500 13px var(--mono); word-break: break-all; }
+.result .cta-row { margin-top: 12px; }
+.warn { margin-top: 10px; }
+.reset { justify-self: start; margin-top: 4px; }
+
+@media (max-width: 560px) {
+  .part { padding: 16px; }
+  .row-item { grid-template-columns: 52px 1fr auto; }
+  .row-item > :nth-child(3) { grid-column: 2; }
+  .row-item .wide { grid-column: 1 / -1; }
+  #dateList .row-item > :nth-child(3) { grid-column: 2; }
+}

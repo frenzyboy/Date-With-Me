@@ -1,0 +1,132 @@
+<!-- Date With Me, Please! · home page.
+     No <html>/<head>/<body> tags, same as the main page (the artifact publish step wraps it). -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Date With Me, Please! 💌</title>
+<meta name="description" content="Too nervous to ask? Make a playful booking page that asks for you, and send the link.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23df3567'/%3E%3Cpath d='M32 52C14 40 8 30 12 21c3-7 13-9 20 0 7-9 17-7 20 0 4 9-2 19-20 31z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#fbe3e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="layouts/booking/css/bear.css">
+<link rel="stylesheet" href="css/home.css">
+
+<header class="top">
+  <a class="logo" href="#top" aria-label="Date With Me, Please! home">
+    <span class="logo-heart" aria-hidden="true">❤</span>
+    <span>Date With Me, Please!</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#layouts">Layouts</a>
+    <a class="nav-cta" href="layouts/booking/index.html">Try it</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">The confession maker</span>
+      <h1>Date With Me, <span class="hl">Please!</span></h1>
+      <p class="lead">Too nervous to ask? Let a cute little booking system do the asking for you. Pick a layout, make it yours, send the link, and wait for the <strong>yes</strong>.</p>
+      <div class="cta-row">
+        <a class="btn" href="layouts/booking/index.html">Try the demo 💌</a>
+        <a class="btn ghost" href="create/index.html">Create yours ✨</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="bubble" id="heroBubble">Psst… want to ask someone out? 👀</div>
+      <div class="bear-wrap hero-bear" id="heroBear"></div>
+      <div class="mini-ticket">
+        <span class="mt-label">Booking confirmed</span>
+        <span class="mt-title">It's a date! 💖</span>
+        <span class="mt-stamp">APPROVED</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="block" id="how">
+    <span class="eyebrow">How it works</span>
+    <h2>Three steps to a brave little question</h2>
+    <ol class="steps">
+      <li class="card">
+        <span class="num">1</span>
+        <h3>Pick a layout</h3>
+        <p>Each layout is a different way to ask. Start with The Booking: a silly reservation form with a bear in charge.</p>
+      </li>
+      <li class="card">
+        <span class="num">2</span>
+        <h3>Make it yours</h3>
+        <p>Your name, their secret word, the quiz, the date ideas, a letter, photos. Every text can be changed.</p>
+      </li>
+      <li class="card">
+        <span class="num">3</span>
+        <h3>Send the link</h3>
+        <p>They click through, laugh at the bear, try to press No… and end up with a ticket for your date.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Layouts -->
+  <section class="block" id="layouts">
+    <span class="eyebrow">Layouts</span>
+    <h2>Choose how you ask</h2>
+    <div class="layouts">
+      <article class="card layout">
+        <div class="layout-preview booking-preview" aria-hidden="true">
+          <span class="lp-sys">Temporary Date Reservation System™</span>
+          <span class="lp-bar"><i></i></span>
+          <span class="lp-q">Will you go on a date with me?</span>
+          <span class="lp-btns"><b>Yes!</b><i>No</i></span>
+        </div>
+        <div class="layout-body">
+          <h3>The Booking <span class="tag">Available</span></h3>
+          <p>A 12-step "official" reservation form that ends with the big question. Runaway No button included.</p>
+          <a class="btn small" href="layouts/booking/index.html">Try it 💌</a>
+        </div>
+      </article>
+      <article class="card layout soon-card">
+        <div class="layout-preview letter-preview" aria-hidden="true"><span>💌</span></div>
+        <div class="layout-body">
+          <h3>The Love Letter <span class="tag grey">Coming soon</span></h3>
+          <p>A sealed envelope that opens into a letter, written line by line.</p>
+        </div>
+      </article>
+      <article class="card layout soon-card">
+        <div class="layout-preview game-preview" aria-hidden="true"><span>🎮</span></div>
+        <div class="layout-body">
+          <h3>The Arcade <span class="tag grey">Coming soon</span></h3>
+          <p>A tiny game where every level ends with a little bit more of the question.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- What's inside The Booking -->
+  <section class="block" id="inside">
+    <span class="eyebrow">Inside The Booking</span>
+    <h2>All the fun parts</h2>
+    <ul class="features">
+      <li><span aria-hidden="true">🕶️</span><b>Bouncer bear</b> checks the secret word at the door</li>
+      <li><span aria-hidden="true">📸</span><b>Photo booth</b> with a Polaroid and a portrait surprise</li>
+      <li><span aria-hidden="true">💞</span><b>Compatibility quiz</b> about you</li>
+      <li><span aria-hidden="true">💘</span><b>Catch the hearts</b> mini-game</li>
+      <li><span aria-hidden="true">🏃</span><b>A No button</b> that runs away</li>
+      <li><span aria-hidden="true">🎟️</span><b>A ticket</b> to download, plus a secret room with doors to open</li>
+    </ul>
+    <div class="cta-row center">
+      <a class="btn" href="layouts/booking/index.html">Try the demo 💌</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made with 💗 by Date With Me, Please!</p>
+  <p class="small">Nothing is sent to a server. Answers and photos stay in the visitor's browser.</p>
+</footer>
+
+<script src="layouts/booking/js/core/mascot.js"></script>
+<script src="js/home.js"></script>

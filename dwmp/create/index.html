@@ -1,0 +1,149 @@
+<!-- Date With Me, Please! · creator form.
+     Everything typed here is packed into the link (LinkData); nothing is sent to a server.
+     No <html>/<head>/<body> tags, same as the other pages. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create yours · Date With Me, Please! 💌</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23df3567'/%3E%3Cpath d='M32 52C14 40 8 30 12 21c3-7 13-9 20 0 7-9 17-7 20 0 4 9-2 19-20 31z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#fbe3e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../css/home.css">
+<link rel="stylesheet" href="../css/create.css">
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Date With Me, Please! home">
+    <span class="logo-heart" aria-hidden="true">❤</span>
+    <span>Date With Me, Please!</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a class="nav-cta" href="#result">Get my link</a>
+  </nav>
+</header>
+
+<main class="create" id="creator" data-booking="../layouts/booking/index.html">
+  <div class="create-head">
+    <span class="eyebrow">Layout · The Booking</span>
+    <h1>Make it <span class="hl">yours</span></h1>
+    <p class="lead">Fill in what you like and leave the rest. Anything you skip keeps the cute default text. Your draft saves itself in this browser.</p>
+    <p class="small tip">In any text you can use <code>{her}</code> for their first name, <code>{me}</code> for your name and <code>{bear}</code> for the name they give the bear.</p>
+    <details class="load-link">
+      <summary>Edit a link you already made</summary>
+      <div class="row">
+        <input type="url" id="loadUrl" placeholder="Paste your link here">
+        <button class="btn small ghost" id="loadBtn" type="button">Load it</button>
+      </div>
+      <p class="small" id="loadNote" aria-live="polite"></p>
+    </details>
+  </div>
+
+  <!-- 1. The basics -->
+  <section class="card part">
+    <h2><span class="num">1</span> The basics</h2>
+    <label class="field"><span class="label">Your name <b class="req">required</b></span>
+      <input type="text" data-k="me" maxlength="30" placeholder="e.g. Alex"></label>
+    <label class="field"><span class="label">Their secret word <b class="req">required</b></span>
+      <input type="text" data-k="word" maxlength="40" autocomplete="off" spellcheck="false" placeholder="e.g. their middle name">
+      <span class="help">The bouncer bear only lets them in with this word. Pick something only they know, like their middle name or a nickname only you use. The link never contains the word itself, only a scrambled code.</span>
+      <span class="help keep" id="keepWord" hidden>Leave empty to keep the secret word from the link you loaded.</span></label>
+    <label class="field"><span class="label">A nickname, just in case</span>
+      <input type="text" data-k="nick" maxlength="30" placeholder="Cutie">
+      <span class="help">Used if they leave their first name empty.</span></label>
+    <label class="field"><span class="label">The big question</span>
+      <div class="prefix-row"><span class="prefix">So, {her}…</span><input type="text" data-k="question" maxlength="120"></div></label>
+  </section>
+
+  <!-- 2. Quiz -->
+  <section class="card part">
+    <h2><span class="num">2</span> Quiz: how well do they know you?</h2>
+    <p class="small">Up to 5 questions. Put each answer option on its own line, then pick the right one.</p>
+    <div class="list" id="quizList"></div>
+    <button class="btn small ghost add" type="button" data-add="quiz">+ Add a question</button>
+  </section>
+
+  <!-- 3. Date ideas -->
+  <section class="card part">
+    <h2><span class="num">3</span> Date ideas</h2>
+    <p class="small">2 to 6 tiles they choose from. Your reply shows when they pick it.</p>
+    <div class="list" id="activityList"></div>
+    <button class="btn small ghost add" type="button" data-add="activities">+ Add an idea</button>
+  </section>
+
+  <!-- 4. Dates -->
+  <section class="card part">
+    <h2><span class="num">4</span> Days you're free</h2>
+    <p class="small">1 to 4 days they can pick from.</p>
+    <div class="list" id="dateList"></div>
+    <button class="btn small ghost add" type="button" data-add="dates">+ Add a day</button>
+  </section>
+
+  <!-- 5. Pickup lines -->
+  <section class="card part">
+    <h2><span class="num">5</span> Your pickup lines</h2>
+    <p class="small">They rate each one from 1 to 5 stars. The cheesier, the better.</p>
+    <div class="list" id="pickupList"></div>
+  </section>
+
+  <!-- 6. Secret room -->
+  <section class="card part">
+    <h2><span class="num">6</span> The secret room</h2>
+    <p class="small">Opens after they say yes. Leave an empty line between paragraphs.</p>
+    <label class="field"><span class="label">The letter</span>
+      <textarea data-k="letter" data-split="para" rows="8"></textarea></label>
+    <label class="field"><span class="label">A little about you</span>
+      <textarea data-k="meNote" rows="3"></textarea></label>
+    <div class="field"><span class="label">Reasons you like them (flip cards)</span>
+      <div class="list" id="reasonList"></div>
+      <button class="btn small ghost add" type="button" data-add="reasons">+ Add a reason</button></div>
+    <label class="field"><span class="label">Behind the door "you don't need to open this one"</span>
+      <textarea data-k="door" data-split="para" rows="5"></textarea></label>
+    <label class="field"><span class="label">Behind the last door</span>
+      <textarea data-k="lastDoor" data-split="para" rows="5"></textarea></label>
+  </section>
+
+  <!-- 7. Terms -->
+  <section class="card part">
+    <h2><span class="num">7</span> The fine print</h2>
+    <label class="field"><span class="label">Terms they agree to (one per line)</span>
+      <textarea data-k="terms" data-split="line" rows="8"></textarea></label>
+  </section>
+
+  <!-- 8. Extras -->
+  <section class="card part">
+    <h2><span class="num">8</span> Extras</h2>
+    <label class="check"><input type="checkbox" data-k="music"> <span>Play the background song 🎵</span></label>
+    <label class="field"><span class="label">Photo links for the exhibit wall (optional)</span>
+      <textarea data-k="photos" data-split="line" rows="3" placeholder="https://…/photo.jpg (one per line, up to 9)"></textarea>
+      <span class="help">Links must start with https:// and point straight to an image. Photos can't be uploaded yet; with no links, the photo wall is simply left out.</span></label>
+  </section>
+
+  <!-- Result -->
+  <section class="card part result" id="result">
+    <h2>💌 Your link</h2>
+    <ul class="problems" id="problems" aria-live="polite"></ul>
+    <div id="linkBox" hidden>
+      <textarea id="linkOut" rows="3" readonly aria-label="Your link"></textarea>
+      <p class="small" id="linkInfo"></p>
+      <div class="cta-row">
+        <button class="btn" id="copyBtn" type="button">Copy link 📋</button>
+        <a class="btn ghost" id="previewBtn" href="#" target="_blank" rel="noopener">Preview 👀</a>
+        <button class="btn ghost" id="shareBtn" type="button" hidden>Share 📤</button>
+      </div>
+      <p class="small" id="copyNote" aria-live="polite"></p>
+      <p class="small warn">Test it yourself before sending. Anyone with the link can open the page, but only someone who knows the secret word gets past the bear.</p>
+    </div>
+    <button class="btn small ghost reset" id="resetBtn" type="button">Start from scratch</button>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made with 💗 by Date With Me, Please!</p>
+  <p class="small">Nothing is sent to a server. Your draft stays in this browser and everything else lives in the link.</p>
+</footer>
+
+<script src="../layouts/booking/js/config.js"></script>
+<script src="../layouts/booking/js/core/name-lock.js"></script>
+<script src="../layouts/booking/js/core/link-data.js"></script>
+<script src="../js/create.js"></script>

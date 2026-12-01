@@ -126,6 +126,7 @@ The creator lets people pick photos from their phone's gallery. They are shrunk 
 - `dwmp/worker.js` → copied to `dist-dwmp/_worker.js` by the build (Cloudflare Pages "advanced mode"). It handles `POST /api/photo` (store), `GET /p/<random>.jpg` (serve) and passes everything else to the static site.
 - **One-time setup on Cloudflare:** create an R2 bucket (e.g. `dwmp-photos`), then in the Pages project: Settings → Bindings → add an R2 bucket binding named `PHOTOS` pointing at it. Redeploy.
 - Photos only come from the gallery: there is no way to paste a photo link. Pages made from a link only show photos uploaded to this site (`/p/<random>.jpg`), so a link can't pull in pictures from anywhere else.
-- Without the binding (or on claude.ai / opened from disk) the Choose buttons are greyed out with a note, and every spot shows a sample picture.
+- On claude.ai the page keeps photos itself (the artifact's `assets` capability, saved as `/_blob/<id>`), but only for people who can edit that artifact (its owner and editors). The page also has to be published with `assets` in its capabilities.
+- Without either one (no binding, opened from disk, or a claude.ai viewer who can't edit) the Choose buttons are greyed out with a note, and every spot shows a sample picture.
 - Photo names are random and unlisted, but anyone with a page's link can open its photos. Anyone who finds the site can also upload photos (only JPEG/PNG/WebP, up to 3 MB each); add Cloudflare rate limiting if that becomes a problem.
 - Every empty photo spot shows a sample picture (`assets/samples/`, made by `tools/dwmp-photos.mjs`), never the demo's photos.

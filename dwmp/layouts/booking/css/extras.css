@@ -235,3 +235,34 @@ body.has-buddy .wrap { padding-bottom: 110px; }
 .prank-door.open .prank-frog { animation: frogHop .6s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
 @keyframes frogHop { from { transform: translateY(22px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .door.open .door-panel { transform: rotateY(-78deg); }
+
+/* ---------- Date With Me, Please!: paid invitations (js/core/custom-config.js) ---------- */
+/* "Not active yet" and friends: covers the page; the booking never starts behind it */
+.invite-stop {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 20px;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--paper-dot) 1.2px, transparent 1.3px); background-size: 22px 22px;
+}
+.invite-stop-card {
+  width: min(400px, 100%); display: grid; justify-items: center; gap: 10px; text-align: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 24px;
+  box-shadow: 0 10px 30px -18px rgba(63, 18, 41, .35);
+}
+.invite-stop-bear .bear { width: 130px; height: 130px; }
+.invite-stop h1 { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.1; margin: 0; color: var(--ink); }
+.invite-stop p { margin: 0; color: var(--muted); font-size: 17px; }
+.invite-stop a { margin-top: 8px; font-weight: 800; font-size: 14px; color: var(--accent); text-decoration: none; }
+
+/* PREVIEW: a faint repeated mark over everything (clicks go through) + a label at the bottom */
+.preview-mark {
+  position: fixed; inset: -50%; z-index: 9000; pointer-events: none; transform: rotate(-24deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='120'%3E%3Ctext x='10' y='70' font-family='Arial Black,Arial,sans-serif' font-size='34' font-weight='900' fill='%233f1229' fill-opacity='.08'%3EPREVIEW%3C/text%3E%3C/svg%3E");
+  background-size: 260px 120px;
+}
+.preview-label {
+  position: fixed; z-index: 9001; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); transform: translateX(-50%);
+  pointer-events: none; white-space: nowrap; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis;
+  font: 700 11px var(--mono); letter-spacing: .06em; color: #fff; background: rgba(63, 18, 41, .78);
+  padding: 5px 12px; border-radius: 999px;
+}
+@media print { .preview-mark, .preview-label { display: block !important; } }

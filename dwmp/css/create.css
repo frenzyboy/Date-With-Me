@@ -158,3 +158,70 @@ html.testing { overflow: hidden; }
   .photo-row > .up-note { grid-row: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .thumb.busy { animation: none; opacity: .5; } }
+
+/* ---------- save bar: saving to the account (bottom of the screen) ---------- */
+.has-savebar .create { padding-bottom: 110px; }
+.savebar {
+  position: fixed; z-index: 50; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); width: min(760px, calc(100% - 24px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 10px 12px 10px 16px;
+  box-shadow: 0 14px 34px -16px rgba(63, 18, 41, .45);
+}
+.savebar.ask, .savebar.conflict { border-color: var(--accent); }
+.save-status { font-weight: 800; font-size: 14px; color: var(--muted); min-width: 0; }
+.save-status.ok { color: var(--stamp); }
+.save-status.bad { color: var(--accent); }
+.save-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.save-actions .btn { padding: 7px 14px; font-size: 14px; }
+.testing .savebar { display: none; }
+@media (max-width: 560px) {
+  .savebar { padding: 10px; }
+  .save-status { flex: 1 1 100%; text-align: center; }
+  .save-actions { margin: 0 auto; justify-content: center; }
+}
+/* Logged in on a phone: the save bar has "My invitations", so the header keeps only "Get my link" */
+@media (max-width: 440px) { .nav [data-account-link].is-in { display: none; } }
+
+/* ---------- paying with Maya: the status in "Your link" and the payment window ---------- */
+.paystate { display: grid; gap: 8px; justify-items: start; padding: 14px 16px; margin-bottom: 14px; border-radius: 14px; background: var(--accent-soft); }
+.paystate[data-status="active"] { background: #e3f4ee; }
+.paystate[data-status="rejected"] { background: #fde7e7; }
+.pay-badge { font-weight: 800; font-size: 17px; }
+.paystate[data-status="active"] .pay-badge { color: var(--stamp); }
+.paystate .btn { margin-top: 4px; }
+
+.paybox {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
+  background: rgba(63, 18, 41, .55); overflow-y: auto;
+}
+.paying body { overflow: hidden; }
+.paybox-card { position: relative; width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 24px 22px 22px; }
+.paybox-card h2 { font-size: clamp(26px, 6vw, 32px); margin-bottom: 14px; }
+.paybox-x {
+  position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 10px;
+  background: transparent; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer;
+}
+.paybox-x:hover { background: var(--accent-soft); color: var(--accent); }
+.pay-qr-wrap { display: grid; justify-items: center; gap: 10px; margin-bottom: 14px; }
+.pay-qr { width: min(240px, 70vw); height: auto; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.pay-steps { margin: 0 0 16px; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
+#payForm .field { margin-bottom: 14px; }
+#payForm input[type="text"] { letter-spacing: .04em; }
+.pay-shot { display: flex; align-items: center; gap: 12px; }
+.pay-shot .thumb { width: 64px; height: 64px; }
+.pay-shot .thumb:empty::after { content: "🧾"; font-size: 26px; opacity: .5; }
+.pay-error { min-height: 1.4em; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+.pay-error:empty { min-height: 0; margin: 0; }
+.pay-send { width: 100%; }
+.pay-note { margin-top: 10px; text-align: center; }
+.pay-done { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 10px 0 4px; }
+.pay-done-icon { font-size: 54px; line-height: 1; }
+.pay-done h2 { margin: 0; }
+.paying .savebar { display: none; }
+
+/* ---------- Undo my changes: earlier versions ---------- */
+.hist-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.hist-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-weight: 700; font-size: 14px; }
+.hist-list li.small { font-weight: 600; border-style: dashed; }
+.hist-list .btn { padding: 6px 12px; font-size: 13px; }

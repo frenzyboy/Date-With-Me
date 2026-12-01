@@ -1,0 +1,107 @@
+<!-- Date With Me, Please! · log in / sign up, then the creator's own page ("My invitations").
+     Needs the server (dwmp/worker.js); opened from disk it says so.
+     No <html>/<head>/<body> tags, same as the other pages. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My invitations · Date With Me, Please! 💌</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23df3567'/%3E%3Cpath d='M32 52C14 40 8 30 12 21c3-7 13-9 20 0 7-9 17-7 20 0 4 9-2 19-20 31z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#fbe3e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../layouts/booking/css/bear.css">
+<link rel="stylesheet" href="../css/home.css">
+<link rel="stylesheet" href="../css/auth.css">
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Date With Me, Please! home">
+    <span class="logo-heart" aria-hidden="true">❤</span>
+    <span>Date With Me, Please!</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="../index.html">Home</a>
+    <a class="nav-cta" href="../create/index.html">Create ✨</a>
+  </nav>
+</header>
+
+<main class="auth-page">
+  <p class="auth-loading" id="loading">Loading… 💗</p>
+
+  <!-- Opened from disk or somewhere without the server -->
+  <div class="card auth-offline" id="offline" hidden>
+    <h1>Not here, sorry 🙈</h1>
+    <p>Accounts only work on the live site. You can still <a href="../layouts/booking/index.html">try the demo</a> or <a href="../create/index.html">play with the creator</a>.</p>
+  </div>
+
+  <!-- Log in / sign up -->
+  <div id="auth" hidden></div>
+
+  <!-- Logged in -->
+  <section class="mine" id="mine" hidden>
+    <div class="mine-head">
+      <div>
+        <span class="eyebrow">My invitations</span>
+        <h1>Hi, <span class="hl" id="mineName"></span> 💗</h1>
+      </div>
+      <div class="mine-actions">
+        <a class="btn small" href="../create/index.html#new">+ New invitation</a>
+        <a class="btn small ghost" href="../admin/index.html" id="mineAdmin" hidden>Admin page</a>
+        <button class="btn small ghost" type="button" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+    <p class="mine-note" id="mineNote" role="status" aria-live="polite" hidden></p>
+    <div class="mine-list" id="mineList" aria-live="polite"></div>
+    <div class="card mine-empty" id="mineEmpty" hidden>
+      <div class="bear-wrap small-bear" id="mineBear" aria-hidden="true"></div>
+      <h2>Nothing here yet</h2>
+      <p class="small">When you save an invitation in the creator, it shows up here with its status: draft, waiting for approval, or approved with your link.</p>
+      <a class="btn" href="../create/index.html#new">Create an invitation ✨</a>
+    </div>
+
+    <!-- Account settings (js/account.js) -->
+    <details class="card settings" id="settings">
+      <summary>Account settings ⚙️</summary>
+      <form class="set-form" id="profileForm">
+        <h3>Your details</h3>
+        <label class="lc-field"><span class="label">What should we call you?</span>
+          <span class="lc-input"><input type="text" id="setName" maxlength="60" autocomplete="nickname" required></span></label>
+        <label class="lc-field"><span class="label">Email or phone (optional)</span>
+          <span class="lc-input"><input type="text" id="setContact" maxlength="100" autocomplete="email"></span>
+          <span class="help">Only the admin sees this, in case they need to reach you about a payment.</span></label>
+        <button class="btn small" type="submit">Save details</button>
+        <p class="set-note" role="status" aria-live="polite"></p>
+      </form>
+      <form class="set-form" id="passwordForm">
+        <h3>Change password</h3>
+        <label class="lc-field"><span class="label">Current password</span>
+          <span class="lc-input"><input type="password" id="setCurrent" maxlength="200" autocomplete="current-password" required></span></label>
+        <label class="lc-field"><span class="label">New password</span>
+          <span class="lc-input"><input type="password" id="setNew" maxlength="200" autocomplete="new-password" required></span>
+          <span class="help">At least 8 characters. Your other devices get logged out.</span></label>
+        <label class="lc-field"><span class="label">New password again</span>
+          <span class="lc-input"><input type="password" id="setNew2" maxlength="200" autocomplete="new-password" required></span></label>
+        <button class="btn small" type="submit">Change password</button>
+        <p class="set-note" role="status" aria-live="polite"></p>
+      </form>
+      <div class="set-form">
+        <h3>Devices</h3>
+        <p class="small">Logged in on a phone or computer that isn't yours? This logs you out everywhere, here too.</p>
+        <button class="btn small ghost" type="button" id="logoutAllBtn">Log out on all devices</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made with 💗 by Date With Me, Please!</p>
+</footer>
+
+<!-- Confetti when an invitation gets approved or someone says yes -->
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="../layouts/booking/js/core/mascot.js"></script>
+<script src="../layouts/booking/js/core/confetti.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/login-card.js"></script>
+<script src="../js/account.js"></script>

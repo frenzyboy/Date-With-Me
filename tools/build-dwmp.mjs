@@ -4,6 +4,8 @@
 //   node tools/build-dwmp.mjs   → dist-dwmp/index.html           (home page)
 //                                 dist-dwmp/booking/index.html   (The Booking layout)
 //                                 dist-dwmp/create/index.html    (creator form)
+//                                 dist-dwmp/account/index.html   (log in, My invitations)
+//                                 dist-dwmp/admin/index.html     (admin page)
 //                                 dist-dwmp/booking/assets/…     (demo photos and song)
 //                                 dist-dwmp/_headers
 import fs from "node:fs";
@@ -59,22 +61,36 @@ const home = page(inline("index.html").replaceAll('href="layouts/booking/index.h
 const booking = page(inline("layouts/booking/index.html").replaceAll('href="../../index.html"', 'href="../index.html"'));
 const create = page(inline("create/index.html")
   .replace('data-booking="../layouts/booking/index.html"', 'data-booking="../booking/index.html"'));
+// Account (log in / My invitations) and admin pages: both in a subfolder, like the creator
+const sub = rel => page(inline(rel).replaceAll('href="../layouts/booking/index.html"', 'href="../booking/index.html"'));
+const account = sub("account/index.html");
+const admin = sub("admin/index.html");
 checkClean("home page", home);
 checkClean("booking layout", booking);
 checkClean("creator page", create);
-fs.mkdirSync(path.join(dist, "create"), { recursive: true });
+checkClean("account page", account);
+checkClean("admin page", admin);
+for (const dir of ["create", "account", "admin"]) fs.mkdirSync(path.join(dist, dir), { recursive: true });
 fs.writeFileSync(path.join(dist, "index.html"), home);
 fs.writeFileSync(path.join(dist, "booking/index.html"), booking);
 fs.writeFileSync(path.join(dist, "create/index.html"), create);
+fs.writeFileSync(path.join(dist, "account/index.html"), account);
+fs.writeFileSync(path.join(dist, "admin/index.html"), admin);
 fs.cpSync(path.join(src, "layouts/booking/assets"), path.join(dist, "booking/assets"), { recursive: true });
+
+// The Maya QR for payments (the creator shows it as ../assets/qr.webp). Only read from images/QR/,
+// never changed. Replace that file (and the price on the admin page) to change what people pay.
+fs.mkdirSync(path.join(dist, "assets"), { recursive: true });
+fs.copyFileSync(path.join(root, "images/QR/QR-CODE.webp"), path.join(dist, "assets/qr.webp"));
 
 // Asks search engines not to list the site. Delete this line when you want it to be findable.
 // (With _worker.js the worker also sets this header on every response; remove it there too.)
 fs.writeFileSync(path.join(dist, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n");
 
-// Photo uploads from the creator page (Cloudflare Pages "advanced mode": dist-dwmp/_worker.js).
-// Needs an R2 bucket bound as PHOTOS; see the top of dwmp/worker.js.
-fs.copyFileSync(path.join(src, "worker.js"), path.join(dist, "_worker.js"));
+// The server (Cloudflare Pages "advanced mode"): one line pointing at dwmp/worker.js. wrangler bundles it
+// with dwmp/server/ and mysql2 on `npm run dev` / `npm run deploy`, so the server code is never a plain
+// file in dist-dwmp/ (everything there is public). Bindings (R2, MySQL): see wrangler.toml.
+fs.writeFileSync(path.join(dist, "_worker.js"), 'export { default } from "../dwmp/worker.js";\n');
 
 const kb = f => (fs.statSync(path.join(dist, f)).size / 1024).toFixed(1) + " KB";
-console.log(`dist-dwmp/index.html (${kb("index.html")}), dist-dwmp/booking/index.html (${kb("booking/index.html")}), assets, _headers and _worker.js written`);
+console.log(`dist-dwmp/: home (${kb("index.html")}), booking (${kb("booking/index.html")}), create (${kb("create/index.html")}), account (${kb("account/index.html")}), admin (${kb("admin/index.html")}), assets, _headers and _worker.js written`);

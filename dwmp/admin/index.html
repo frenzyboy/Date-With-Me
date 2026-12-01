@@ -1,0 +1,176 @@
+<!-- Date With Me, Please! · admin page (admin accounts only; made with `npm run make-admin`).
+     Not linked from the public pages and not listed by search engines.
+     No <html>/<head>/<body> tags, same as the other pages. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · Date With Me, Please!</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f1229'/%3E%3Cpath d='M32 52C14 40 8 30 12 21c3-7 13-9 20 0 7-9 17-7 20 0 4 9-2 19-20 31z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#fbe3e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../layouts/booking/css/bear.css">
+<link rel="stylesheet" href="../css/home.css">
+<link rel="stylesheet" href="../css/auth.css">
+
+<main class="auth-page" id="gate">
+  <p class="auth-loading" id="loading">Loading… 💗</p>
+  <div class="card auth-offline" id="offline" hidden>
+    <h1>Not here, sorry 🙈</h1>
+    <p>The admin page only works on the live site.</p>
+  </div>
+  <div id="auth" hidden></div>
+</main>
+
+<!-- After an admin logs in -->
+<div class="admin" id="admin" hidden>
+  <header class="top admin-top">
+    <span class="logo">
+      <span class="logo-heart" aria-hidden="true">❤</span>
+      <span>Date With Me, Please! <span class="admin-badge">Admin</span></span>
+    </span>
+    <div class="admin-who">
+      <span class="small" id="adminName"></span>
+      <button class="btn small ghost" type="button" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
+    <button role="tab" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
+    <button role="tab" type="button" data-tab="requests" aria-selected="false">Requests</button>
+    <button role="tab" type="button" data-tab="users" aria-selected="false">Users</button>
+    <button role="tab" type="button" data-tab="hannah" aria-selected="false">Hannah 🔒</button>
+  </nav>
+
+  <main class="admin-main">
+    <section class="admin-panel" data-panel="dashboard">
+      <h1>Welcome back, <span class="hl" id="adminHello"></span> 💗</h1>
+      <!-- The counts (js/admin.js fills them) -->
+      <div class="stat-grid">
+        <button class="card stat hot" type="button" id="dashWaiting"><span class="stat-num" id="dashWaitingNum">–</span><span class="stat-label">Waiting for you</span></button>
+        <div class="card stat"><span class="stat-num" data-count="active">–</span><span class="stat-label">Active invitations</span></div>
+        <div class="card stat"><span class="stat-num" data-count="rejected">–</span><span class="stat-label">Rejected</span></div>
+        <div class="card stat"><span class="stat-num" data-count="users">–</span><span class="stat-label">Users</span></div>
+        <div class="card stat"><span class="stat-num" data-count="totalPaid">–</span><span class="stat-label">Total paid</span></div>
+        <div class="card stat"><span class="stat-num" data-count="saidYes">–</span><span class="stat-label">Said yes 💗</span></div>
+      </div>
+      <p class="small" id="dashMore"></p>
+
+      <h2 class="dash-h">Needs you now</h2>
+      <div class="req-list" id="needsYou"></div>
+
+      <h2 class="dash-h">Recent activity</h2>
+      <ul class="card activity" id="activity"></ul>
+
+      <h2 class="dash-h">Settings</h2>
+      <div class="dash-grid">
+        <div class="card dash-card">
+          <span class="dash-label">Your records</span>
+          <p class="small">Every payment as a spreadsheet (opens in Excel or Google Sheets).</p>
+          <a class="btn small ghost" id="exportBtn" href="../api/admin/export.csv" download>Download payments (CSV) ⬇</a>
+        </div>
+        <div class="card dash-card">
+          <span class="dash-label">Old drafts</span>
+          <p class="small" id="draftNote">Drafts nobody touched for 6 months (and never paid for) can be deleted.</p>
+          <button class="btn small ghost" type="button" id="draftBtn">Delete old drafts</button>
+        </div>
+        <div class="card dash-card" id="cleanupCard">
+          <span class="dash-label">Old payment screenshots</span>
+          <p class="small" id="cleanupNote">Screenshots can show names and bank details, so they're deleted 30 days after you review a payment.</p>
+          <button class="btn small ghost" type="button" id="cleanupBtn">Clean up old screenshots</button>
+        </div>
+        <form class="card dash-card dash-price" id="priceForm">
+          <label for="priceInput" class="dash-label">Price per invitation</label>
+          <div class="price-row">
+            <span class="price-peso">₱</span>
+            <input id="priceInput" type="number" min="1" max="100000" step="1" inputmode="numeric" required>
+            <button class="btn small" type="submit">Save</button>
+          </div>
+          <p class="small" id="priceNote">Your Maya QR has the amount built in. If you change the price, replace <code>images/QR/QR-CODE.webp</code> with a QR for the new amount, then rebuild.</p>
+        </form>
+      </div>
+    </section>
+    <section class="admin-panel" data-panel="requests" hidden>
+      <!-- The list -->
+      <div id="reqListView">
+        <div class="req-head">
+          <h2>Requests</h2>
+          <div class="chips" role="group" aria-label="Show">
+            <button type="button" class="chip" data-filter="waiting" aria-pressed="true">Waiting</button>
+            <button type="button" class="chip" data-filter="approved" aria-pressed="false">Approved</button>
+            <button type="button" class="chip" data-filter="rejected" aria-pressed="false">Rejected</button>
+          </div>
+        </div>
+        <input class="search" type="search" id="reqSearch" placeholder="Search username, contact, Maya ref or title" aria-label="Search requests">
+        <p class="small req-hint" id="reqHint"></p>
+        <div class="req-list" id="reqList"></div>
+      </div>
+      <!-- One payment -->
+      <div id="reqDetailView" hidden>
+        <button class="btn small ghost" type="button" id="reqBack">← Back to the list</button>
+        <div id="reqDetail"></div>
+      </div>
+    </section>
+    <section class="admin-panel" data-panel="users" hidden>
+      <div class="req-head">
+        <h2>Users</h2>
+      </div>
+      <input class="search" type="search" id="userSearch" placeholder="Search username, name or contact" aria-label="Search users">
+      <p class="small req-hint">Newest first. Tap someone to see their invitations, reset their password or turn the account off.</p>
+      <div class="req-list" id="userList"></div>
+    </section>
+    <section class="admin-panel" data-panel="hannah" hidden>
+      <div class="req-head">
+        <h2>Hannah 🔒</h2>
+        <div class="h-tools">
+          <span class="small" id="hannahCount"></span>
+          <button class="btn small ghost" type="button" id="hannahZip" hidden>Download all (zip) ⬇</button>
+        </div>
+      </div>
+      <p class="small req-hint">Only you can see these. Tap a photo to open it big.</p>
+      <div id="hannahGallery"></div>
+    </section>
+  </main>
+</div>
+
+<!-- A short message after approve / reject / save -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- The receipt screenshot, full size (tap anywhere to close) -->
+<div class="zoom" id="zoom" hidden><img id="zoomImg" alt="Receipt screenshot, full size"></div>
+
+<!-- Hannah's photos, one at a time: arrows / swipe, download, close -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo" hidden>
+  <div class="viewer-bar">
+    <span class="viewer-count" id="viewerCount"></span>
+    <button class="btn small ghost" type="button" id="viewerDownload">Download ⬇</button>
+    <button class="btn small" type="button" id="viewerClose">Close ✕</button>
+  </div>
+  <button class="viewer-nav prev" type="button" id="viewerPrev" aria-label="Previous photo">‹</button>
+  <img id="viewerImg" alt="">
+  <button class="viewer-nav next" type="button" id="viewerNext" aria-label="Next photo">›</button>
+</div>
+
+<!-- Preview: the invitation in a phone-sized frame -->
+<div class="tester" id="tester" role="dialog" aria-modal="true" aria-labelledby="testerTitle" hidden>
+  <div class="tester-box">
+    <div class="tester-bar">
+      <div class="tester-info">
+        <strong id="testerTitle">Preview</strong>
+        <span class="small">The bear wants the secret word, which only they know. Use Secret room to see the rest.</span>
+      </div>
+      <div class="tester-actions">
+        <button class="btn small ghost" id="testRoom" type="button">Secret room 🔐</button>
+        <button class="btn small" id="testClose" type="button">Close ✕</button>
+      </div>
+    </div>
+    <div class="tester-phone"><iframe id="testFrame" title="The invitation, as they will see it"></iframe></div>
+  </div>
+</div>
+
+<script src="../layouts/booking/js/core/mascot.js"></script>
+<script src="../layouts/booking/js/core/link-data.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/login-card.js"></script>
+<script src="../js/admin.js"></script>

@@ -1,2 +1,8 @@
 dist/
 dist-dwmp/
+
+# Date With Me, Please! server (local secrets and tools)
+node_modules/
+.env
+.dev.vars
+.wrangler/

@@ -193,6 +193,8 @@ class App {
   async sayYes() {
     if (this.answered) return;
     this.answered = true;
+    // Date With Me, Please!: paid invitations tell their creator (js/core/custom-config.js listens)
+    window.dispatchEvent(new CustomEvent("dwmp:yes"));
     this.final.mascot.set("happy");
     this.runaway.finish();
     this.confetti.burst(60);

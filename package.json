@@ -1,0 +1,20 @@
+{
+  "name": "date-with-me-please",
+  "private": true,
+  "description": "Date With Me, Please! site (dwmp/). The original page needs none of this.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-dwmp.mjs",
+    "db:setup": "node tools/db-setup.mjs",
+    "dev": "node tools/build-dwmp.mjs && wrangler pages dev dist-dwmp",
+    "deploy": "node tools/build-dwmp.mjs && wrangler pages deploy dist-dwmp",
+    "make-admin": "node tools/make-admin.mjs",
+    "upload-hannah": "node tools/upload-hannah.mjs"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}

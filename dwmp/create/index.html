@@ -19,6 +19,7 @@
   </a>
   <nav class="nav" aria-label="Sections">
     <a href="../index.html">Home</a>
+    <a href="../account/index.html" data-account-link>Log in</a>
     <a class="nav-cta" href="#result">Get my link</a>
   </nav>
 </header>
@@ -42,6 +43,9 @@
   <!-- 1. The basics -->
   <section class="card part">
     <h2><span class="num">1</span> The basics</h2>
+    <label class="field"><span class="label">Who is it for?</span>
+      <input type="text" data-k="title" maxlength="80" placeholder="e.g. The cute barista">
+      <span class="help">Only you see this, on your list of invitations.</span></label>
     <label class="field"><span class="label">Your name <b class="req">required</b></span>
       <input type="text" data-k="me" maxlength="30" placeholder="e.g. Alex"></label>
     <label class="field"><span class="label">Their secret word <b class="req">required</b></span>
@@ -205,6 +209,12 @@
   <!-- Result -->
   <section class="card part result" id="result">
     <h2>💌 Your link</h2>
+    <!-- The real link: pay with Maya, the admin approves (js/create.js, "paying with Maya") -->
+    <div class="paystate" id="payState" hidden>
+      <p class="pay-badge" id="payBadge"></p>
+      <p class="small" id="payText"></p>
+      <button class="btn" id="payOpen" type="button" hidden>Pay &amp; activate 💳</button>
+    </div>
     <p class="link-wait" id="linkWait" hidden>Your link shows up here once you've done these. Tap one to go there:</p>
     <ul class="problems" id="problems" aria-live="polite"></ul>
     <div id="linkBox" hidden>
@@ -224,6 +234,71 @@
     </div>
   </section>
 </main>
+
+<!-- Saving to the account (js/create.js, "saving to the account"). Hidden when the site has no server. -->
+<div class="savebar" id="savebar" hidden>
+  <span class="save-status" id="saveStatus" aria-live="polite"></span>
+  <div class="save-actions">
+    <a class="btn small" id="saveLogin" href="../account/index.html?next=create">Log in to save</a>
+    <a class="btn small ghost" id="saveMine" href="../account/index.html" hidden>My invitations</a>
+    <button class="btn small ghost" id="saveNo" type="button" hidden>Not now</button>
+    <button class="btn small ghost" id="saveAlt" type="button" hidden></button>
+    <button class="btn small ghost" id="saveHistory" type="button" hidden title="Earlier versions of this invitation">Undo ↺</button>
+    <button class="btn small" id="saveBtn" type="button" hidden>Save 💾</button>
+  </div>
+</div>
+
+<!-- Pay & activate: the Maya QR, then the reference number and a screenshot of the receipt -->
+<div class="paybox" id="paybox" role="dialog" aria-modal="true" aria-labelledby="payTitle" hidden>
+  <div class="card paybox-card">
+    <button class="paybox-x" type="button" id="payClose" aria-label="Close">×</button>
+    <div id="payForm">
+      <span class="eyebrow">Pay &amp; activate</span>
+      <h2 id="payTitle">Pay <span class="hl">₱<span data-price></span></span> with Maya</h2>
+      <div class="pay-qr-wrap">
+        <img class="pay-qr" id="payQr" src="../assets/qr.webp" alt="Maya QR code" width="512" height="512">
+        <button class="btn small ghost" id="paySaveQr" type="button">Save QR to my phone 📥</button>
+      </div>
+      <ol class="pay-steps">
+        <li>Open <b>Maya</b> and tap <b>Scan</b>. On this same phone? Tap <b>Save QR</b> above, then in Maya choose <b>Upload QR</b> and pick it from your gallery.</li>
+        <li>The amount (<b>₱<span data-price></span></b>) fills in by itself. Pay it.</li>
+        <li>Take a screenshot of the receipt, then fill this in:</li>
+      </ol>
+      <label class="field"><span class="label">Maya reference number</span>
+        <input type="text" id="payRef" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="From your Maya receipt">
+      </label>
+      <div class="field"><span class="label">Screenshot of the receipt</span>
+        <div class="pay-shot">
+          <span class="thumb" id="payThumb"></span>
+          <button class="pick" type="button" id="payPick">🖼️ Choose screenshot</button>
+        </div>
+      </div>
+      <p class="pay-error" id="payError" role="alert" aria-live="assertive"></p>
+      <button class="btn pay-send" id="paySend" type="button">Send payment 💌</button>
+      <p class="small pay-note">We check every payment by hand, usually within a day. You can keep editing while you wait.</p>
+    </div>
+    <div class="pay-done" id="payDone" hidden>
+      <div class="pay-done-icon" aria-hidden="true">💌</div>
+      <h2>Payment sent!</h2>
+      <p>We're checking your Maya payment. Once it's approved, your real link shows up here and in My invitations.</p>
+      <div class="cta-row center">
+        <a class="btn" href="../account/index.html">My invitations</a>
+        <button class="btn ghost" id="payKeep" type="button">Keep editing</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Undo my changes: earlier saved versions (js/create.js, "earlier versions") -->
+<div class="paybox" id="histbox" role="dialog" aria-modal="true" aria-labelledby="histTitle" hidden>
+  <div class="card paybox-card">
+    <button class="paybox-x" type="button" id="histClose" aria-label="Close">×</button>
+    <span class="eyebrow">Undo my changes</span>
+    <h2 id="histTitle">Earlier versions</h2>
+    <p class="small">A copy is kept at most every 10 minutes while you edit (the newest 15). Bringing one back keeps what you have now as a version too, so you can switch back.</p>
+    <ul class="hist-list" id="histList"></ul>
+  </div>
+</div>
 
 <!-- Test it here: the page they made, in a phone-sized frame -->
 <div class="tester" id="tester" role="dialog" aria-modal="true" aria-labelledby="testerTitle" hidden>
@@ -245,10 +320,12 @@
 
 <footer class="foot">
   <p>Made with 💗 by Date With Me, Please!</p>
-  <p class="small">Nothing is sent to a server. Your draft stays in this browser and everything else lives in the link.</p>
+  <p class="small">Your draft always stays in this browser. Logged in, it also saves to your account, so you can keep editing on any device.</p>
 </footer>
 
 <script src="../layouts/booking/js/config.js"></script>
 <script src="../layouts/booking/js/core/name-lock.js"></script>
 <script src="../layouts/booking/js/core/link-data.js"></script>
+<script src="../js/api.js"></script>
 <script src="../js/create.js"></script>
+<script src="../js/nav-account.js"></script>

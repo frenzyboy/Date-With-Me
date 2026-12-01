@@ -45,7 +45,8 @@
   // ["Knock knock. 🚪", "Who's there?", "Real.", "Real who?", punchline] → { who: "Real", punch }
   const knockOf = k => ({ who: (k[2] || "").replace(/[.!?]+$/, ""), punch: k[4] || "" });
   // Photos only come from the gallery: uploaded to this site, stored as "/p/<32 hex>.jpg"
-  const isUpload = u => /^\/p\/[0-9a-f]{32}\.(jpg|png|webp)$/.test(u);
+  // Our own uploads only: the Cloudflare site's /p/… or the claude.ai page's own storage (/_blob/…)
+  const isUpload = u => /^\/p\/[0-9a-f]{32}\.(jpg|png|webp)$/.test(u) || /^\/_blob\/[A-Za-z0-9_-]{32}$/.test(u);
   const goodUrl = isUpload;
   // Older drafts and links keep photos as plain strings
   const normPhotos = list => (Array.isArray(list) ? list : []).map(p => typeof p === "string" ? { u: p, c: "" } : { u: (p && p.u) || "", c: (p && p.c) || "" });
@@ -88,6 +89,7 @@
   };
   const defaults = () => ({
     v: 1,
+    title: "",   // "Who is it for?": only for the creator's own list, never on the page
     me: "", word: "", nick: "", question: CONFIG.finalQuestion,
     quiz: CONFIG.quiz.map(q => ({ q: q.q, options: [...q.options], answer: q.answer, yes: q.yes, no: q.no || "" })),
     activities: CONFIG.activities.filter(a => !a.blocked).map(a => ({ emo: a.emo, t: a.t, s: a.s, note: a.note })),
@@ -255,12 +257,35 @@
   // ---------- photos from the phone's gallery: shrink, then upload to the site (dwmp/worker.js) ----------
   const API = new URL("/api/photo", location.href).href;
   let uploadsOn = false;   // true once the site answers that uploads work here
+  let store = null;        // set on claude.ai when the page can keep photos itself
+  const STORE_ERRORS = {
+    too_large: "That photo is too big.", unsupported_type: "Only JPEG, PNG or WebP photos.",
+    quota_or_state: "There's no room for more photos here.", rate_limited: "Too many photos at once. Wait a moment and try again.",
+    upstream_auth: "Reload the page or sign in again, then try again.", not_granted: "This page isn't allowed to save photos here."
+  };
+  async function send(blob) {
+    if (store) {
+      const res = await store.upload(blob, { type: "image/jpeg" }).catch(e => {
+        throw new Error(STORE_ERRORS[e && e.code] || "The upload didn't work. Try again.");
+      });
+      return "/_blob/" + res.id;
+    }
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || !res.url) throw new Error(res.error || "The upload didn't work. Try again.");
+    return res.url;
+  }
   async function checkUploads() {
     try {
       if (!/^https?:$/.test(location.protocol)) throw 0;
       const r = await fetch(API, { cache: "no-store" });
       uploadsOn = r.ok && (await r.json()).ok === true;
     } catch { uploadsOn = false; }
+    // On claude.ai: the page's own photo storage (the "assets" capability; only for people who can edit the page)
+    if (!uploadsOn && window.claude && typeof window.claude.use === "function") {
+      try { store = await window.claude.use("assets"); } catch { store = null; }
+      uploadsOn = !!store;
+    }
     document.documentElement.classList.toggle("uploads-on", uploadsOn);
     $$("[data-upload-note]").forEach(el => { el.hidden = uploadsOn; });
     Object.keys(PHOTO_SLOTS).forEach(renderPhotos);   // switch the Choose buttons on or off
@@ -290,11 +315,9 @@
     ui.note.textContent = "Uploading…";
     try {
       const blob = await shrink(file).catch(() => { throw new Error("This photo can't be opened here. Try a JPEG or PNG."); });
-      const r = await fetch(API, { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
-      const res = await r.json().catch(() => ({}));
-      if (!r.ok || !res.url) throw new Error(res.error || "The upload didn't work. Try again.");
-      p.u = res.url;
-      ui.thumb.show(res.url);
+      const url = await send(blob);
+      p.u = url;
+      ui.thumb.show(url);
       if (ui.clear) ui.clear.hidden = false;
       ui.note.textContent = "";
       countPhotos(ui.key);
@@ -479,7 +502,16 @@
     };
   }
 
-  let linkUrl = "", stamp = 0;
+  // linkUrl: what "Your link" shows and copies: the real link (#i=) once paid and approved,
+  // otherwise the preview link (#c=, shown with a PREVIEW mark). previewUrl: always the #c= link,
+  // for "Test it here" (it includes changes that aren't saved yet).
+  let linkUrl = "", previewUrl = "", stamp = 0;
+  const realLink = () => {
+    if (!(cloud.user && cloud.id && cloud.status === "active")) return "";
+    const u = new URL(main.dataset.booking, location.href);
+    u.hash = `i=${cloud.id}`;
+    return u.href;
+  };
   async function updateLink() {
     const mine = ++stamp;
     const p = problems();
@@ -494,33 +526,45 @@
       return li;
     }));
     $("#linkWait").hidden = !blocking.length;
-    if (blocking.length) { $("#linkBox").hidden = true; linkUrl = ""; return; }
+    if (blocking.length) { $("#linkBox").hidden = true; linkUrl = ""; previewUrl = ""; return; }
     const code = await LinkData.encode(payload());
     if (mine !== stamp) return;   // a newer edit already started
     const base = new URL(main.dataset.booking, location.href);
     base.hash = "c=" + code;
-    linkUrl = base.href;
+    previewUrl = base.href;
+    const real = realLink();
+    linkUrl = real || previewUrl;
     $("#linkOut").value = linkUrl;
     const preview = new URL(linkUrl);
     preview.search = "?reset=1";
     $("#previewBtn").href = preview.href;
-    $("#linkInfo").textContent = `${linkUrl.length.toLocaleString()} characters. ${linkUrl.length > 6000 ? "That's long; some apps may cut it. Shorter texts make a shorter link." : "Fits fine in any chat app."}`;
+    $("#linkInfo").textContent = real
+      ? "Your real link 💌 It always shows your latest saved changes, so you can still fix things after sending it."
+      : `Preview link: it shows a PREVIEW mark until you pay and we approve it. Good for testing, not for sending.${cloud.user ? "" : " Log in to save it and get your real link."}`;
+    $("#linkBox").dataset.kind = real ? "real" : "preview";
     $("#linkBox").hidden = false;
   }
 
   // ---------- saving the draft ----------
   let timer = 0;
+  let savedCloud = null;   // { id, user, updatedAt, dirty } from the last visit (see "saving to the account")
   function changed() {
     clearTimeout(timer);
+    cloudChanged();
     timer = setTimeout(() => {
-      try { localStorage.setItem(DRAFT, JSON.stringify({ data, loadedLock })); } catch {}
+      saveLocal();
       updateLink();
     }, 250);
+  }
+  function saveLocal() {
+    const c = cloud.user && cloud.id ? { id: cloud.id, user: cloud.user.username, updatedAt: cloud.updatedAt, dirty: cloud.dirty } : null;
+    try { localStorage.setItem(DRAFT, JSON.stringify({ data, loadedLock, cloud: c })); } catch {}
   }
   function restoreDraft() {
     try {
       const d = JSON.parse(localStorage.getItem(DRAFT));
       if (d && d.data && d.data.v === 1) {
+        savedCloud = d.cloud || null;
         data = { ...defaults(), ...d.data };
         data.gallery = normGallery(d.data.gallery || (d.data.photos ? { wall: d.data.photos, pile: d.data.photos } : null));
         delete data.photos;
@@ -548,6 +592,7 @@
     delete data.hide;
     delete data.photos;
     loadedLock = c.lock || null;
+    detachCloud();   // a loaded link becomes a new invitation, never overwrites the one being edited
     fillSimple(); renderLists(); changed();
   }
   $("#loadBtn").addEventListener("click", async () => {
@@ -559,13 +604,13 @@
   // ---------- Test it here: the page in a phone-sized frame ----------
   const tester = $("#tester"), frame = $("#testFrame");
   const testUrl = () => {
-    const u = new URL(linkUrl);
+    const u = new URL(previewUrl);
     u.search = `?reset=1&preview=1&t=${Date.now()}`;   // t: a fresh load every time, even with the same link
     return u.href;
   };
   function openTester() {
     // Not ready yet: take them to the first thing that's missing instead
-    if (!linkUrl) { const f = firstBlocking(); if (f) jumpTo(f.at); return; }
+    if (!previewUrl) { const f = firstBlocking(); if (f) jumpTo(f.at); return; }
     const word = (data.word || "").trim();
     $("#testerWord").textContent = word ? `Secret word: ${word}` : "Secret word: the one from the link you loaded";
     frame.src = testUrl();
@@ -595,7 +640,9 @@
   $("#copyBtn").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(linkUrl); }
     catch { $("#linkOut").select(); document.execCommand("copy"); }
-    $("#copyNote").textContent = "Copied! Now send it… when you're brave enough. 😳";
+    $("#copyNote").textContent = linkUrl === previewUrl
+      ? "Copied the preview link. It shows PREVIEW until it's paid and approved."
+      : "Copied! Now send it… when you're brave enough. 😳";
   });
   if (navigator.share) {
     $("#shareBtn").hidden = false;
@@ -607,9 +654,368 @@
     if (!resetArmed) { resetArmed = true; $("#resetBtn").textContent = "Tap again to clear everything"; setTimeout(() => { resetArmed = false; $("#resetBtn").textContent = "Start from scratch"; }, 4000); return; }
     try { localStorage.removeItem(DRAFT); } catch {}
     data = defaults(); loadedLock = null; resetArmed = false;
+    detachCloud();   // the saved invitation stays as it is; the empty form becomes a new one
     $("#resetBtn").textContent = "Start from scratch";
     fillSimple(); renderLists(); updateLink();
   });
+
+  // ---------- saving to the account (server: dwmp/server/invitations.js) ----------
+  // Logged out: only the browser draft, and the bar offers "Log in to save".
+  // Logged in: the form saves itself 2.5 s after each change (auto), or on Save.
+  //   create/#edit=<id>  opens a saved invitation    create/#new  starts an empty one
+  // The browser draft keeps working too, so nothing is lost when the internet drops.
+  const cloud = { user: null, id: null, updatedAt: null, status: null, lastPayment: null, auto: false, dirty: false, saving: false, again: false, timer: 0 };
+  const bar = $("#savebar");
+
+  function barMode(mode, text, cls = "") {
+    // mode: "out" (logged out) | "ask" (save this browser draft?) | "on" (saving) | "conflict"
+    bar.hidden = false;
+    document.documentElement.classList.add("has-savebar");
+    bar.className = `savebar ${mode}`;
+    const st = $("#saveStatus");
+    st.textContent = text;
+    st.className = `save-status ${cls}`;
+    $("#saveLogin").hidden = mode !== "out";
+    $("#saveMine").hidden = mode === "out";
+    $("#saveNo").hidden = mode !== "ask";
+    $("#saveAlt").hidden = mode !== "conflict";
+    $("#saveBtn").hidden = mode === "out";
+    $("#saveHistory").hidden = !(mode === "on" && cloud.id);
+    $("#saveBtn").textContent = mode === "ask" ? "Save it 💾" : mode === "conflict" ? "Keep mine" : "Save 💾";
+    $("#saveBtn").disabled = false;
+  }
+  const clock = iso => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  // What gets saved: the form as it is (never the secret word itself) and the finished page
+  function cloudBody(force, keepVersion) {
+    const page = payload();
+    const lock = page.lock || null;
+    delete page.lock;
+    return {
+      title: (data.title || "").trim() || (data.nick || "").trim(),
+      data: { form: { ...data, word: "" }, page },
+      lock, updatedAt: cloud.updatedAt, force: !!force, keepVersion: !!keepVersion
+    };
+  }
+
+  function cloudChanged() {
+    if (!cloud.user) return;
+    cloud.dirty = true;
+    if (!cloud.auto) return;
+    barMode("on", "Saving soon…");
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(() => cloudSave(), 2500);
+  }
+
+  async function cloudSave(force = false, keepVersion = false) {
+    if (!cloud.user) return;
+    clearTimeout(cloud.timer);
+    if (cloud.saving) { cloud.again = true; return; }
+    cloud.saving = true;
+    cloud.auto = true;
+    cloud.dirty = false;
+    barMode("on", "Saving…");
+    $("#saveBtn").disabled = true;
+    const body = cloudBody(force, keepVersion);
+    const res = cloud.id
+      ? await Api.call("PUT", `/api/invitations/${cloud.id}`, body)
+      : await Api.call("POST", "/api/invitations", body);
+    cloud.saving = false;
+
+    if (res.ok) {
+      const inv = res.data.invitation;
+      cloud.id = inv.id;
+      cloud.updatedAt = inv.updatedAt;
+      cloud.status = inv.status;
+      history.replaceState(null, "", `#edit=${inv.id}`);
+      barMode("on", `Saved ✓ ${clock(inv.updatedAt)}`, "ok");
+      renderPay();
+    } else if (res.status === 409 && res.data.conflict) {
+      cloud.dirty = true;
+      cloud.auto = false;   // stop saving until they choose
+      barMode("conflict", "This invitation was changed somewhere else (another tab or phone).", "bad");
+    } else if (res.status === 401) {
+      cloud.user = null;
+      cloud.dirty = true;
+      barMode("out", "You were logged out. Your work is kept in this browser; log in again to save it.", "bad");
+    } else {
+      cloud.dirty = true;
+      barMode("on", `Not saved: ${res.data.error}`, "bad");
+      $("#saveBtn").textContent = "Try again";
+    }
+    saveLocal();
+    if (cloud.again && cloud.auto) { cloud.again = false; cloudSave(); }
+    else if (cloud.dirty && cloud.auto && res.ok) cloudChanged();
+  }
+
+  // Put a saved invitation into the form
+  async function openRemote(id) {
+    barMode("on", "Opening your invitation…");
+    const res = await Api.call("GET", `/api/invitations/${id}`);
+    if (!res.ok) {
+      history.replaceState(null, "", location.pathname);
+      cloud.id = null;
+      cloud.auto = false;
+      barMode("on", res.data.error, "bad");
+      return false;
+    }
+    const inv = res.data.invitation, form = (inv.data && inv.data.form) || {};
+    data = { ...defaults(), ...form, word: "" };
+    data.gallery = normGallery(form.gallery);
+    loadedLock = inv.lock || null;
+    Object.assign(cloud, { id: inv.id, updatedAt: inv.updatedAt, status: inv.status, lastPayment: inv.lastPayment || null, auto: true, dirty: false, again: false });
+    history.replaceState(null, "", `#edit=${inv.id}`);
+    fillSimple(); renderLists(); updateLink(); saveLocal();
+    barMode("on", `Saved ✓ ${clock(inv.updatedAt)}`, "ok");
+    renderPay();
+    return true;
+  }
+
+  // The form stops being tied to the saved invitation (a loaded link or "Start from scratch")
+  function detachCloud() {
+    if (!cloud.user) return;
+    Object.assign(cloud, { id: null, updatedAt: null, status: null, lastPayment: null, auto: true, dirty: false });
+    clearTimeout(cloud.timer);
+    history.replaceState(null, "", location.pathname);
+    barMode("on", "A new invitation. It saves itself as you go.");
+    renderPay();
+  }
+
+  $("#saveBtn").addEventListener("click", () => {
+    if (bar.classList.contains("conflict")) return cloudSave(true);   // "Keep mine"
+    cloudSave();
+  });
+  $("#saveAlt").addEventListener("click", () => openRemote(cloud.id));   // "Load the newer one"
+  $("#saveNo").addEventListener("click", () => {
+    cloud.auto = false;
+    barMode("on", "Not saved to your account. Tap Save when you want to.");
+  });
+
+  async function startCloud() {
+    if (!(await Api.live())) return;   // opened from disk or on claude.ai: browser draft only
+    cloud.user = await Api.me();
+    if (!cloud.user) return barMode("out", "Log in to save your work and get a real link.");
+    $("#saveAlt").textContent = "Load the newer one";
+    price = (await Api.call("GET", "/api/price")).data.price || null;
+    renderPay();
+
+    const edit = location.hash.match(/^#edit=([A-Za-z0-9_-]{12})$/);
+    if (edit) {
+      const ok = await openRemote(edit[1]);
+      // From a My invitations card: ?pay=1 opens the payment window, ?test=1 the preview
+      const q = new URLSearchParams(location.search);
+      if (ok && (q.has("pay") || q.has("test"))) {
+        history.replaceState(null, "", location.pathname + location.hash);
+        await updateLink();
+        if (q.has("pay")) openPay(); else openTester();
+      }
+      return;
+    }
+    if (location.hash === "#new") {
+      try { localStorage.removeItem(DRAFT); } catch {}
+      data = defaults(); loadedLock = null;
+      fillSimple(); renderLists(); updateLink();
+      return detachCloud();
+    }
+    if (LinkData.fromHash()) {   // a #c= link was loaded: offer to keep it in the account
+      return barMode("ask", "Save this invitation to your account?");
+    }
+    // Same browser, same account, same invitation as last time: carry on (and send what didn't save)
+    if (savedCloud && savedCloud.id && savedCloud.user === cloud.user.username) {
+      Object.assign(cloud, { id: savedCloud.id, updatedAt: savedCloud.updatedAt, auto: true });
+      history.replaceState(null, "", `#edit=${cloud.id}`);
+      refreshStatus();
+      if (savedCloud.dirty) { cloud.dirty = true; return cloudSave(); }
+      return barMode("on", `Saved ✓ ${clock(cloud.updatedAt)}`, "ok");
+    }
+    // A draft in this browser that isn't in the account yet
+    let hasDraft = false;
+    try { hasDraft = !!localStorage.getItem(DRAFT); } catch {}
+    if (hasDraft) return barMode("ask", "You have a draft in this browser. Save it to your account?");
+    cloud.auto = true;
+    barMode("on", "Your work saves to your account as you go.");
+  }
+  // ---------- earlier versions ("Undo ↺" in the save bar; server keeps them, see invitations.js) ----------
+  const histbox = $("#histbox");
+  async function openHistory() {
+    if (!cloud.id) return;
+    // Save what's on screen first, so "now" is part of the list
+    if (cloud.dirty || cloud.saving) await cloudSave();
+    const list = $("#histList");
+    list.replaceChildren(Object.assign(document.createElement("li"), { className: "small", textContent: "Loading…" }));
+    histbox.hidden = false;
+    document.documentElement.classList.add("paying");
+    $("#histClose").focus();
+    const res = await Api.call("GET", `/api/invitations/${cloud.id}/versions`);
+    if (!res.ok) { list.firstChild.textContent = res.data.error; return; }
+    const versions = res.data.versions;
+    if (!versions.length) { list.firstChild.textContent = "No earlier versions yet. They appear as you keep editing (at most one every 10 minutes)."; return; }
+    list.replaceChildren(...versions.map(v => {
+      const li = document.createElement("li");
+      const when = new Date(v.savedAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      const label = Object.assign(document.createElement("span"), { textContent: `${when}${v.title ? ` · ${v.title}` : ""}` });
+      const btn = Object.assign(document.createElement("button"), { type: "button", className: "btn small ghost", textContent: "Bring this back" });
+      btn.addEventListener("click", () => restoreVersion(v.id, when, btn));
+      li.append(label, btn);
+      return li;
+    }));
+  }
+  async function restoreVersion(vid, when, btn) {
+    btn.disabled = true;
+    const res = await Api.call("GET", `/api/invitations/${cloud.id}/versions/${vid}`);
+    if (!res.ok) { btn.disabled = false; btn.textContent = res.data.error; return; }
+    const v = res.data.version, form = (v.data && v.data.form) || {};
+    data = { ...defaults(), ...form, word: "" };
+    data.gallery = normGallery(form.gallery);
+    loadedLock = v.lock || null;
+    fillSimple(); renderLists(); updateLink(); saveLocal();
+    cloud.dirty = true;
+    await cloudSave(false, true);   // keepVersion: what was there a moment ago becomes a version too
+    closeHistory();
+    if (!cloud.dirty) barMode("on", `Brought back the version from ${when} ✓`, "ok");
+  }
+  function closeHistory() {
+    histbox.hidden = true;
+    document.documentElement.classList.remove("paying");
+    $("#saveHistory").focus();
+  }
+  $("#saveHistory").addEventListener("click", openHistory);
+  $("#histClose").addEventListener("click", closeHistory);
+  histbox.addEventListener("click", e => { if (e.target === histbox) closeHistory(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !histbox.hidden) closeHistory(); });
+
+  // Status and last payment of the saved invitation, without touching the form (it may hold unsaved changes)
+  async function refreshStatus() {
+    if (!cloud.id) return renderPay();
+    const res = await Api.call("GET", `/api/invitations/${cloud.id}`);
+    if (res.ok) { cloud.status = res.data.invitation.status; cloud.lastPayment = res.data.invitation.lastPayment || null; }
+    else if (res.status === 404) detachCloud();
+    renderPay();
+  }
+
+  // ---------- paying with Maya (server: dwmp/server/payments.js) ----------
+  let price = null;      // ₱ from the server; null = payments aren't open yet
+  let shot = null;       // the receipt screenshot they picked (a File)
+  const paybox = $("#paybox");
+  const PAY_STATES = {
+    draft: ["Draft ✏️", () => price
+      ? `Not paid yet. When it's ready, pay ₱${price} with Maya to get your real link. You can still edit it after paying.`
+      : "Not paid yet. Payments open soon.", true],
+    waiting: ["Waiting for approval ⏳", () => `We're checking your Maya payment${cloud.lastPayment ? ` (ref ${cloud.lastPayment.reference})` : ""}. You can keep editing while you wait.`, false],
+    active: ["Approved ✅", () => "Paid and approved! Double-check everything, then send your link.", false],
+    rejected: ["Payment not accepted ❌", () => {
+      const note = cloud.lastPayment && cloud.lastPayment.adminNote;
+      return `${note ? `Note from us: "${note}" ` : ""}Fix what's needed, then send the payment again.`;
+    }, true],
+    disabled: ["Turned off 🔒", () => "This invitation was turned off, so it can't be changed. Contact the admin.", false]
+  };
+
+  function renderPay() {
+    const box = $("#payState");
+    box.hidden = !cloud.user;
+    if (!cloud.user) return;
+    const [badge, text, canPay] = PAY_STATES[cloud.status || "draft"] || PAY_STATES.draft;
+    box.dataset.status = cloud.status || "draft";
+    $("#payBadge").textContent = badge;
+    $("#payText").textContent = text();
+    $("#payOpen").hidden = !(canPay && price);
+    $("#payOpen").textContent = cloud.status === "rejected" ? "Send payment again 💳" : "Pay & activate 💳";
+    updateLink();   // approved → the real link replaces the preview link
+  }
+
+  async function openPay() {
+    // Everything required has to be there first
+    const f = firstBlocking();
+    if (f) { $("#payText").textContent = "Almost! Finish the parts listed below first."; jumpTo(f.at); return; }
+    // …and saved, so the admin checks what they see here
+    if (cloud.saving) await new Promise(ok => { const t = setInterval(() => { if (!cloud.saving) { clearInterval(t); ok(); } }, 100); });
+    if (!cloud.id || cloud.dirty) await cloudSave();
+    if (!cloud.id || cloud.dirty) { $("#payText").textContent = "Save didn't work yet. Check the bar at the bottom, then try again."; return; }
+
+    $$("[data-price]", paybox).forEach(s => { s.textContent = price; });
+    $("#payForm").hidden = false;
+    $("#payDone").hidden = true;
+    $("#payError").textContent = "";
+    paybox.hidden = false;
+    document.documentElement.classList.add("paying");
+    $("#payClose").focus();
+  }
+  function closePay() {
+    paybox.hidden = true;
+    document.documentElement.classList.remove("paying");
+    $("#payOpen").focus();
+  }
+
+  const shotPicker = filePicker(false, ([file]) => {
+    shot = file;
+    const box = $("#payThumb");
+    box.replaceChildren(Object.assign(document.createElement("img"), { src: URL.createObjectURL(file), alt: "" }));
+    $("#payPick").textContent = "🖼️ Change screenshot";
+    $("#payError").textContent = "";
+  });
+
+  async function sendPayment() {
+    const reference = $("#payRef").value.replace(/\s+/g, "").toUpperCase();
+    const err = $("#payError");
+    if (!/^[A-Za-z0-9-]{6,40}$/.test(reference)) { err.textContent = "Type the reference number from your Maya receipt."; $("#payRef").focus(); return; }
+    if (!shot) { err.textContent = "Add a screenshot of your Maya receipt."; $("#payPick").focus(); return; }
+    const btn = $("#paySend");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    err.textContent = "";
+    try {
+      const blob = await shrink(shot).catch(() => { throw new Error("This screenshot can't be opened here. Try a JPEG or PNG."); });
+      const form = new FormData();
+      form.append("reference", reference);
+      form.append("screenshot", blob, "receipt.jpg");
+      const r = await fetch(Api.url(`/api/invitations/${cloud.id}/payments`), { method: "POST", body: form, credentials: "same-origin" });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(res.error || "The payment didn't send. Try again.");
+      cloud.status = "waiting";
+      cloud.lastPayment = res.payment || null;
+      renderPay();
+      shot = null;
+      $("#payRef").value = "";
+      $("#payThumb").replaceChildren();
+      $("#payPick").textContent = "🖼️ Choose screenshot";
+      $("#payForm").hidden = true;
+      $("#payDone").hidden = false;
+    } catch (e) {
+      err.textContent = e.message || "The payment didn't send. Try again.";
+      if (/already|changed/.test(err.textContent)) refreshStatus();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Send payment 💌";
+    }
+  }
+
+  // On a phone you can't scan your own screen: save the QR as a PNG, then "Upload QR" in Maya
+  async function saveQr() {
+    const img = $("#payQr");
+    try {
+      await img.decode();
+      const cv = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight });
+      cv.getContext("2d").drawImage(img, 0, 0);
+      const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "maya-qr-date-with-me-please.png" });
+      document.body.append(a); a.click(); a.remove();
+      $("#paySaveQr").textContent = "Saved ✓ (if it opened as a picture, press and hold it to save)";
+    } catch {
+      window.open(img.src, "_blank");
+    }
+  }
+
+  $("#payOpen").addEventListener("click", openPay);
+  $("#payClose").addEventListener("click", closePay);
+  $("#payKeep").addEventListener("click", closePay);
+  $("#payPick").addEventListener("click", () => shotPicker.click());
+  $("#paySend").addEventListener("click", sendPayment);
+  $("#paySaveQr").addEventListener("click", saveQr);
+  paybox.addEventListener("click", e => { if (e.target === paybox) closePay(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !paybox.hidden) closePay(); });
+
+  // #edit / #new typed or followed while the page is open: start over from that address
+  addEventListener("hashchange", () => { if (/^#(edit=|new$)/.test(location.hash)) location.reload(); });
 
   // ---------- start ----------
   restoreDraft();
@@ -619,4 +1025,5 @@
   checkUploads();
   // Opened as create/#c=… → load that link for editing
   if (LinkData.fromHash()) loadFrom(location.hash).then(() => { $("#loadNote").textContent = "Loaded the link from the address bar. 💗"; $(".load-link").open = true; }).catch(() => {});
+  startCloud();
 })();

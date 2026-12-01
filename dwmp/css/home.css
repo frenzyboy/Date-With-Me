@@ -152,9 +152,18 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
   .steps, .layouts { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .nav a:not(.nav-cta) { display: none; }
+  .nav { gap: 12px; }
+  .nav a:not(.nav-cta):not([data-account-link]) { display: none; }   /* keep "Log in" / "My invitations" on phones */
+  .nav a { white-space: nowrap; }
   .features { grid-template-columns: 1fr; }
   .logo { font-size: 17px; }
+}
+@media (max-width: 400px) {
+  .top { gap: 8px; }
+  .logo { font-size: 15px; white-space: nowrap; }
+  .logo-heart { width: 26px; height: 26px; font-size: 14px; }
+  .nav { gap: 10px; font-size: 14px; }
+  .nav .nav-cta { padding: 6px 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

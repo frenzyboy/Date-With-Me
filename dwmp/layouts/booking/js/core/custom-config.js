@@ -46,7 +46,7 @@ const CustomConfig = {
   photo(p) {
     const o = p && typeof p === "object" ? p : {};
     const src = CustomConfig.text(o.u, 60);
-    return /^\/p\/[0-9a-f]{32}\.(jpg|png|webp)$/.test(src) ? { src, caption: CustomConfig.text(o.c, 60) } : null;
+    return (/^\/p\/[0-9a-f]{32}\.(jpg|png|webp)$/.test(src) || /^\/_blob\/[A-Za-z0-9_-]{32}$/.test(src)) ? { src, caption: CustomConfig.text(o.c, 60) } : null;
   },
 
   gallery(c, hide) {
@@ -169,12 +169,76 @@ const CustomConfig = {
     }
   },
 
+  // ---------- paid invitations: #i=<id> (the content lives on the server, dwmp/server/invitations.js) ----------
+  inviteId: () => (location.hash.match(/^#i=([A-Za-z0-9_-]{12})$/) || [])[1] || null,
+
+  // "Not active yet" and friends: a card over the whole page; the app never starts behind it
+  stop(title, text) {
+    const box = document.createElement("div");
+    box.className = "invite-stop";
+    box.setAttribute("role", "alert");
+    const card = document.createElement("div");
+    card.className = "invite-stop-card";
+    const bear = document.createElement("div");
+    bear.className = "bear-wrap invite-stop-bear";
+    const h = Object.assign(document.createElement("h1"), { textContent: title });
+    const p = Object.assign(document.createElement("p"), { textContent: text });
+    const a = Object.assign(document.createElement("a"), { href: "../index.html", textContent: "Made with Date With Me, Please! 💌" });
+    card.append(bear, h, p, a);
+    box.append(card);
+    document.body.append(box);
+    if (typeof Mascot === "function") new Mascot(bear, "sad");
+    return new Promise(() => {});   // CONFIG_READY never resolves: the booking doesn't start
+  },
+
+  // A faint PREVIEW watermark over everything (clicks go through) and a small label at the bottom.
+  // Free #c= links and unpaid invitations get it, so only paid ones are worth sending.
+  markPreview(why) {
+    document.documentElement.classList.add("is-preview");
+    const mark = document.createElement("div");
+    mark.className = "preview-mark";
+    mark.setAttribute("aria-hidden", "true");
+    const label = Object.assign(document.createElement("div"), { className: "preview-label", textContent: `PREVIEW · ${why}` });
+    document.body.append(mark, label);
+  },
+
+  async loadInvite(id) {
+    let res, body;
+    try {
+      res = await fetch(new URL(`/api/invite/${id}`, location.href), { credentials: "same-origin", cache: "no-store" });
+      body = await res.json();
+    } catch {
+      return CustomConfig.stop("Can't open this right now 😢", "Check your internet, then reload the page.");
+    }
+    if (!res.ok) {
+      if (body && body.state === "inactive") return CustomConfig.stop("Almost ready… 💌", "This invitation isn't active yet. Check back a little later!");
+      if (body && body.state === "disabled") return CustomConfig.stop("This invitation is closed 🔒", "It isn't available any more.");
+      return CustomConfig.stop("Hmm, nothing here 🧐", "This link doesn't lead to an invitation. Check that you copied all of it.");
+    }
+    try {
+      CustomConfig.apply({ ...body.page, lock: body.lock });
+    } catch (e) {
+      console.warn("Invitation could not be read:", e);
+      return CustomConfig.stop("Not quite finished 🛠️", "This invitation is missing a few parts. Ask the person who sent it.");
+    }
+    if (body.status === "preview") CustomConfig.markPreview("only you can see this until it's approved");
+    // "Said yes 💗" for the creator's list: approved invitations only, once (the server ignores the owner's own tests)
+    if (body.status === "active") {
+      window.addEventListener("dwmp:yes", () => {
+        fetch(new URL(`/api/invite/${id}/yes`, location.href), { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
+      }, { once: true });
+    }
+  },
+
   async load() {
+    const id = CustomConfig.inviteId();
+    if (id) return CustomConfig.loadInvite(id);
     const raw = LinkData.fromHash();
     if (!raw) return;
     CONFIG.storageKey = "-" + NameLock.hash(raw);   // own saved progress per link
     try {
       CustomConfig.apply(await LinkData.decode(raw));
+      CustomConfig.markPreview("not activated");
     } catch (e) {
       console.warn("Custom link could not be read:", e);
       CONFIG.DEMO_HINT = "Hmm, this link looks broken (maybe it got cut off when it was copied). Showing the demo instead. The secret word is “Demo” 🐻";
@@ -182,9 +246,13 @@ const CustomConfig = {
   }
 };
 
-// Synchronous part first, so Progress (loaded next) already sees the per-link key
-if (LinkData.fromHash()) CONFIG.storageKey = "-" + NameLock.hash(LinkData.fromHash());
+// Synchronous part first, so Progress (loaded next) already sees the per-link / per-invitation key
+if (CustomConfig.inviteId()) CONFIG.storageKey = "-i-" + CustomConfig.inviteId();
+else if (LinkData.fromHash()) CONFIG.storageKey = "-" + NameLock.hash(LinkData.fromHash());
 const CONFIG_READY = CustomConfig.load();
 // A different link opened in the same tab only changes the #, which doesn't reload the page by itself
-const loadedLinkData = LinkData.fromHash();
-window.addEventListener("hashchange", () => { if (LinkData.fromHash() !== loadedLinkData) location.reload(); });
+const loadedLinkData = location.hash;
+window.addEventListener("hashchange", () => {
+  const now = location.hash;
+  if ((/^#(i|c)=/.test(now) || /^#(i|c)=/.test(loadedLinkData)) && now !== loadedLinkData) location.reload();
+});

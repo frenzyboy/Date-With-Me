@@ -1,0 +1,19 @@
+# Date With Me, Please! (dwmp/) on Cloudflare Pages. The original page doesn't use this file.
+# `npm run dev` runs it on your PC, `npm run deploy` puts it online.
+name = "date-with-me-please"
+pages_build_output_dir = "dist-dwmp"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]   # mysql2 needs Node's net/crypto pieces
+
+# Photo uploads, payment screenshots and Hannah's photos (private/). Locally wrangler fakes it in .wrangler/.
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "dwmp-photos"
+
+# MySQL "webloverdb" through Hyperdrive.
+# Live: run `npx wrangler hyperdrive create webloverdb --connection-string="mysql://USER:PASSWORD@HOST:3306/webloverdb"`
+# in the terminal and put the id it prints below. Never write the password in this file.
+# Local: the connection comes from .env (CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE).
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "00000000000000000000000000000000"

@@ -1,6 +1,6 @@
 # PLAN-HANNAH: Hannah's place
 
-> **Status (2026-12-02):** steps 1–6 built and tested in headless Edge (home screen and routing, my ticket, photos, replay, all 5 existing games standalone, memory match, scratch to reveal, feed the bear). Step 7: `node tools/build.mjs` passes and the dwmp build is byte-for-byte unchanged; published to the claude.ai artifact for testing (still private), Cloudflare Pages not deployed yet. Added since: step 7 (the covers: song covers and piano covers on her home screen, not built yet) and step 9 (Date With Me, Please! as the starting page + Hannah's link in the admin), to do last. Used the recommended choices for the open ones: the name gate does not replay, the ticket image is shown as it is, Photos = the 4 batches + the ticket.
+> **Status (2026-12-02):** steps 1–6 built and tested in headless Edge (home screen and routing, my ticket, photos, replay, all 5 existing games standalone, memory match, scratch to reveal, feed the bear). Step 7: `node tools/build.mjs` passes and the dwmp build is byte-for-byte unchanged; published to the claude.ai artifact for testing (still private), Cloudflare Pages not deployed yet. Step 7 (covers) built with the recommended defaults: song covers as sound on a cassette player, piano covers as video cards, placeholder titles, no download, recording order. Added since: step 9 and step 9 (Date With Me, Please! as the starting page + Hannah's link in the admin), to do last. Used the recommended choices for the open ones: the name gate does not replay, the ticket image is shown as it is, Photos = the 4 batches + the ticket.
 > Changed on the way: the ticket image was renamed to `images/hannah/ticket/ticket.webp` (its old name contained her second name; the build check missed it because of the `_1` after it, and now also checks file names). The image itself still shows her full name, and it is only 245 px wide.
 
 ## Goal
@@ -114,14 +114,15 @@ All are portrait phone videos (480×848 to 720×1280).
 - It plays the sound of the mp4 through one hidden `<video>` element (no conversion needed). "Next" starts the next song by itself; tap again to pause.
 - Optional: show the waveform video small inside the cassette window instead of hiding it.
 
-**2. Piano covers 🎹: a "recital" wall of video cards**
-- A 2-column grid of tall cards (9:16), each with a still frame from the video (a poster image), the title, the length and a ▶ in the middle.
-- Tap → it opens big in a dark viewer like the photo viewer: the video with its own controls, swipe or arrows to go to the next one, Esc or × to close. It plays inline on iPhone (`playsinline`), not forced fullscreen.
-- Optional: the cards look like small concert tickets ("Live recital · Seat: front row 💗").
+**2. Piano covers 🎹: a recital (built; it replaced the first idea, a grid of video cards)**
+- A small stage with red velvet curtains and a gold lamp bar, and a drawn piano keyboard below it. Each white key is one cover (#1–#4 with its length). The black keys are only decoration.
+- Pressing a key plays its note (C, E, G…), the curtains open and the cover plays on the stage, inline (`playsinline`). Pressing the same key pauses or resumes it. "Now playing: …" shows under the stage.
+- When a cover ends, the next key plays. After the last one, the curtains close, a line says "That's the whole recital. Encore?", confetti falls and the background song comes back.
+- "Watch it big ⛶" opens the same cover, at the same moment, in the dark viewer: swipe or arrows for the next one, Esc or × to close.
 
 **Music:** while any cover plays, the background song (`MusicPlayer`) pauses, and it starts again when the cover ends or she leaves the screen (unless she had muted it). Only one cover plays at a time.
 
-**Data use and speed:** nothing downloads until she taps (`preload="none"`); the piano cards only load their small poster images. The posters are made once from the videos (a frame each, saved as small `.webp` files) with a script that uses Edge like the tests did, because there is no ffmpeg on this PC.
+**Data use and speed:** nothing downloads until she taps (`preload="none"`); the stage only loads the small poster of the cover being played. The posters are made once from the videos (a frame each, saved as small `.webp` files) with a script that uses Edge like the tests did, because there is no ffmpeg on this PC.
 
 **Files**
 - Move and rename (the current names have spaces, `~` and brackets): `media/covers/song-1.mp4`…`song-4.mp4`, `media/covers/piano-1.mp4`…`piano-4.mp4`, `media/covers/piano-1.webp`… (posters). The original `Video/` folder is left as it is.
@@ -139,6 +140,8 @@ All are portrait phone videos (480×848 to 720×1280).
 6. Optional: the piano videos are 10–14 MB each. If phone data matters, they can be made smaller (needs ffmpeg installed once).
 
 ## Step 9 (last): Date With Me, Please! as the starting page, Hannah's link in the admin
+
+**Status: built (admin side).** The Hannah 🔒 tab now opens first after an admin logs in (a `#dashboard` etc. in the address still opens that tab). At its top is a card "Her invitation 💌" with **Open Hannah's invitation 💌** (new tab) and **Copy link**. The address comes from `GET /api/admin/hannah/link` (admin only, `private, no-store`), which reads the `HANNAH_URL` setting: in `.env` on the PC (set to the claude.ai artifact link), and live it must be added once with `npx wrangler pages secret put HANNAH_URL`. Without it the card says no link is set. Decided: her address is the claude.ai artifact link; the main domain stays Date With Me, Please!; both Open and Copy.
 
 **Goal.** The main link opens **Date With Me, Please!** (the `dwmp/` home page), not Hannah's invitation. Her invitation keeps its own address, and the admin can open it from the **Hannah 🔒** tab, next to her photos.
 

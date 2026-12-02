@@ -37,14 +37,14 @@
   </header>
 
   <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
-    <button role="tab" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
+    <button role="tab" type="button" data-tab="dashboard" aria-selected="false">Dashboard</button>
     <button role="tab" type="button" data-tab="requests" aria-selected="false">Requests</button>
     <button role="tab" type="button" data-tab="users" aria-selected="false">Users</button>
-    <button role="tab" type="button" data-tab="hannah" aria-selected="false">Hannah 🔒</button>
+    <button role="tab" type="button" data-tab="hannah" aria-selected="true">Hannah 🔒</button>
   </nav>
 
   <main class="admin-main">
-    <section class="admin-panel" data-panel="dashboard">
+    <section class="admin-panel" data-panel="dashboard" hidden>
       <h1>Welcome back, <span class="hl" id="adminHello"></span> 💗</h1>
       <!-- The counts (js/admin.js fills them) -->
       <div class="stat-grid">
@@ -120,12 +120,23 @@
       <p class="small req-hint">Newest first. Tap someone to see their invitations, reset their password or turn the account off.</p>
       <div class="req-list" id="userList"></div>
     </section>
-    <section class="admin-panel" data-panel="hannah" hidden>
+    <section class="admin-panel" data-panel="hannah">
       <div class="req-head">
         <h2>Hannah 🔒</h2>
         <div class="h-tools">
           <span class="small" id="hannahCount"></span>
           <button class="btn small ghost" type="button" id="hannahZip" hidden>Download all (zip) ⬇</button>
+        </div>
+      </div>
+      <!-- Her invitation: the address comes from the server (HANNAH_URL) after the admin check, never from this file -->
+      <div class="card h-invite" id="hannahInvite">
+        <div>
+          <h3>Her invitation 💌</h3>
+          <p class="small" id="hannahLinkNote">Loading the link…</p>
+        </div>
+        <div class="h-invite-btns">
+          <a class="btn small" id="hannahOpen" target="_blank" rel="noopener noreferrer" hidden>Open Hannah's invitation 💌</a>
+          <button class="btn small ghost" type="button" id="hannahCopy" hidden>Copy link</button>
         </div>
       </div>
       <p class="small req-hint">Only you can see these. Tap a photo to open it big.</p>

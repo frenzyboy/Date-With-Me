@@ -75,6 +75,7 @@ const ROUTES = [
   ["POST", /^\/api\/admin\/users\/(\d+)\/reset-password$/, admin.resetPassword],
   ["POST", /^\/api\/admin\/users\/(\d+)\/disable$/,       admin.setUserDisabled],
   ["GET",  /^\/api\/admin\/hannah\/photos$/,              hannah.photos],
+  ["GET",  /^\/api\/admin\/hannah\/link$/,                hannah.link],
   ["GET",  /^\/api\/admin\/hannah\/photo\/(.+)$/,         hannah.photo],
   ["GET",  /^\/api\/photo$/,  uploadsReady],
   ["POST", /^\/api\/photo$/,  uploadPhoto],

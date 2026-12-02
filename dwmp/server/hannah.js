@@ -3,6 +3,8 @@
 
      GET /api/admin/hannah/photos              → { batches: [{ batch: 1, photos: [{ name, size }] }] }
      GET /api/admin/hannah/photo/batch-<n>/<f> → the photo (never cached, never public)
+     GET /api/admin/hannah/link                → { url } her invitation's address, from the HANNAH_URL setting
+                                                  (.env locally, a Cloudflare secret live), so it's in no public file
 
    The photos live in R2 under private/hannah/ (put there by `npm run upload-hannah`), never in
    dist-dwmp/. Nothing here mentions her second name.
@@ -34,6 +36,12 @@ export async function photos(request, env, { db }) {
   const batches = [...byBatch.entries()].sort((a, b) => a[0] - b[0])
     .map(([batch, list]) => ({ batch, photos: list.sort((a, b) => a.name.localeCompare(b.name)) }));
   return json({ batches });
+}
+
+export async function link(request, env, { db }) {
+  await requireAdmin(db, request);
+  const url = String(env.HANNAH_URL || "").trim();
+  return json({ url: /^https:\/\//.test(url) ? url : "" }, 200, { "cache-control": "private, no-store" });
 }
 
 export async function photo(request, env, { db, match }) {

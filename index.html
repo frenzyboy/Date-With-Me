@@ -63,6 +63,14 @@
   <button class="lb-nav next" id="lbNext" type="button" aria-label="Next photo">›</button>
 </div>
 
+<!-- Big viewer for the piano covers (Covers) -->
+<div class="lightbox vbox" id="vbox" role="dialog" aria-modal="true" aria-label="Piano cover" hidden>
+  <button class="lb-close" id="vbClose" type="button" aria-label="Close">×</button>
+  <button class="lb-nav prev" id="vbPrev" type="button" aria-label="Previous video">‹</button>
+  <figure class="lb-figure"><video id="vbVideo" controls playsinline preload="none"></video><figcaption id="vbCap"></figcaption></figure>
+  <button class="lb-nav next" id="vbNext" type="button" aria-label="Next video">›</button>
+</div>
+
 <!-- Easter egg: tap any bear 10 times -->
 <div class="egg" id="egg" role="dialog" aria-modal="true" aria-labelledby="eggTitle" hidden>
   <div class="egg-card">
@@ -591,6 +599,48 @@
     <div class="actions"><button class="btn ghost js-home" type="button"></button><span></span></div>
   </section>
 
+  <!-- Covers: song covers (cassette player) and piano covers (Covers, CONFIG.home.covers) -->
+  <section class="card home-covers" id="homeCovers" hidden>
+    <span class="eyebrow">Covers · Ticket holders only</span>
+    <h2 tabindex="-1" id="cvTitle"></h2>
+    <p class="small" id="cvHint"></p>
+    <article class="cv-part">
+      <span class="label" id="cvSongsTitle"></span>
+      <p class="small" id="cvSongsHint"></p>
+      <div class="cassette" id="cassette" aria-hidden="true">
+        <div class="cs-label"><span id="cvTape"></span></div>
+        <div class="cs-window"><span class="reel"></span><span class="tape"></span><span class="reel"></span></div>
+        <div class="cs-holes"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="cv-controls">
+        <button class="cv-btn" id="cvPrev" type="button" aria-label="Previous song">⏮</button>
+        <button class="cv-btn cv-main" id="cvPlay" type="button" aria-label="Play">▶</button>
+        <button class="cv-btn" id="cvNext" type="button" aria-label="Next song">⏭</button>
+      </div>
+      <div class="cv-progress">
+        <input type="range" id="cvSeek" min="0" max="1000" value="0" aria-label="Position in the song">
+        <span class="cv-time" id="cvTime"></span>
+      </div>
+      <ol class="cv-list" id="cvSongs"></ol>
+      <audio id="cvAudio" preload="none"></audio>
+    </article>
+    <article class="cv-part">
+      <span class="label" id="cvPianoTitle"></span>
+      <p class="small" id="cvPianoHint"></p>
+      <!-- The recital: a stage with curtains, and a piano keyboard where each white key is one cover -->
+      <div class="stage" id="cvStage">
+        <video id="cvPianoVideo" playsinline preload="none" controls></video>
+        <div class="stage-idle" id="cvStageIdle"><span aria-hidden="true">🎹</span><span id="cvStageText"></span></div>
+        <span class="curtain left" aria-hidden="true"></span><span class="curtain right" aria-hidden="true"></span>
+        <span class="stage-lamp" aria-hidden="true"></span>
+      </div>
+      <p class="stage-now" id="cvPianoNow" aria-live="polite"></p>
+      <div class="keys" id="cvKeys" role="group" aria-label="Piano covers: one key per cover"></div>
+      <button class="btn ghost cv-big" id="cvBig" type="button" hidden></button>
+    </article>
+    <div class="actions"><button class="btn ghost js-home" type="button"></button><span></span></div>
+  </section>
+
   <!-- Minigames: the list (Minigames) -->
   <section class="card home-games" id="homeGames" hidden>
     <span class="eyebrow">Arcade · Ticket holders only</span>
@@ -652,5 +702,6 @@
 <script src="js/steps/extra-games.js"></script>
 <script src="js/steps/minigames.js"></script>
 <script src="js/steps/lily.js"></script>
+<script src="js/steps/covers.js"></script>
 <script src="js/steps/hannah-home.js"></script>
 <script src="js/app.js"></script>

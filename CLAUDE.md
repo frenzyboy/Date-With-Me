@@ -26,12 +26,13 @@ js/                   plain scripts (not modules), loaded in the order index.htm
   steps/              Intro (envelope), NameGate (1), BearName (2), ApplicantForm (3), PhotoBooth (4), Quiz (5),
                       ChoiceTiles (6, 9), MoodSliders (7), PickupLines (8), HeartGame (10), SignaturePad (11),
                       FinalQuestion + RunawayButton (12), Gallery + Lightbox + ScratchCard (room photos), SecretRoom (after the ticket),
-                      extra-games (MemoryMatch, ScratchGame, FeedBear), Minigames, LilyBouquet, HannahHome (her home screen)
+                      extra-games (MemoryMatch, ScratchGame, FeedBear), Minigames, LilyBouquet, Covers, HannahHome (her home screen)
   render/             PortraitRenderer, TicketRenderer (canvas images)
   app.js              App: creates everything, connects the pieces, saves/restores progress; `const app` is global for testing
 tools/build.mjs       joins everything into dist/index.html and hides her second name
 BMusic/               background song
 images/hannah/        her photos in 4 batch folders (CONFIG.room.gallery) and ticket/ticket.webp (CONFIG.home.ticket.image)
+media/covers/         song-N.mp4 and piano-N.mp4 (+ piano-N.webp posters) for the Covers screen, copied from Video/
 ```
 
 ## Working on it
@@ -48,11 +49,11 @@ images/hannah/        her photos in 4 batch folders (CONFIG.room.gallery) and ti
 Artifact pages must have CSS and JS inline, so publish the built file, not `index.html`:
 
 1. `node tools/build.mjs` → `dist/index.html` (gitignored). It replaces `SECOND_NAME` with `NAME_LOCK` hashes.
-2. Publish `dist/index.html` to the existing artifact URL, with `BMusic/…mp3`, every photo in `CONFIG.room.gallery` and `CONFIG.home.ticket.image` in `files` (same paths; already stored on the artifact, so only new or changed photos need sending) and the `downloads` capability.
+2. Publish `dist/index.html` to the existing artifact URL, with `BMusic/…mp3`, every photo in `CONFIG.room.gallery`, `CONFIG.home.ticket.image` and every file in `CONFIG.home.covers` in `files` (same paths; already stored on the artifact, so only new or changed photos need sending) and the `downloads` capability.
 
 ### Cloudflare Pages (the public link)
 
-`node tools/build.mjs` also copies `BMusic/` and `images/` into `dist/` and writes `dist/_headers` (asks search engines not to list the page). Deploy the whole `dist/` folder: direct upload in the Cloudflare dashboard, or `npx wrangler pages deploy dist`. If Pages builds from the GitHub repo instead, set the build command to `node tools/build.mjs` and the output directory to `dist`. Never serve the repo root: `js/config.js` has her second name in plain text.
+`node tools/build.mjs` also copies `BMusic/`, `images/` and `media/` into `dist/` and writes `dist/_headers` (asks search engines not to list the page). Deploy the whole `dist/` folder: direct upload in the Cloudflare dashboard, or `npx wrangler pages deploy dist`. If Pages builds from the GitHub repo instead, set the build command to `node tools/build.mjs` and the output directory to `dist`. Never serve the repo root: `js/config.js` has her second name in plain text.
 
 ## How it works
 
@@ -67,6 +68,7 @@ Artifact pages must have CSS and JS inline, so publish the built file, not `inde
 - Her home screen (`#home`, `HannahHome`, `CONFIG.home`): after a saved yes, a reload opens it (not the room). Tiles: My ticket (`CONFIG.home.ticket.image` as is; the drawn ticket if the file is missing), Try the invitation again (replay), Photos (all room batches + the ticket, `Lightbox` with download), Minigames, Secret room. Its screens (`#home`, `#homeTicket`, `#homePhotos`, `#homeGames`, `#homeGame`) are not `data-step` sections. Once she is home, `App.collect()` returns the frozen snapshot (`app.frozen`), so nothing on the home screen can change her booking.
 - Replay: the tile sets `Progress.MODE` to "replay" and reloads; the page then uses `Progress.REPLAY` for progress, skips the name gate (`gate.pass()` with her saved second name) and ends on a replay ticket with "Back home" (`#replayEnd`, `#replayBar`), which clears the replay and reloads.
 - Minigames (`Minigames`): the step games run on their own by moving their elements into `#gmMount` and back (`borrow`); each step class has small hooks for it (`HeartGame.onEnd/stop`, `Quiz.reset/onDone`, `RunawayButton.reset/onYes/onGiveUp`, `PickupLines.reset/onDone`). The photo booth game has its own file input so her real selfie is untouched. New games are in `extra-games.js`. Best scores are in `Progress.GAMES`, with the scoreboard data (plays, top 5 with dates) in its `_stats`: the 🏆 Scoreboard table on the games list and a Top 5 under each scored game (`score` in `CONFIG.home.games.list`; Catch the hearts also lists `CONFIG.game.myBest`).
+- Covers (`#homeCovers`, `Covers`, `CONFIG.home.covers`): song covers play as sound only on a cassette player (`<audio>`), piano covers are a recital: a stage with curtains (`#cvStage`) above a drawn keyboard (`#cvKeys`). Each white key is one cover: pressing it plays a note, opens the curtains and plays the cover on the stage, then the next one plays. After the last cover the curtains close. "Watch it big" opens the cover in `#vbox`. The background song pauses while one plays. Publish `media/covers/*` with the page.
 - Lilies (her favourite flower) on the home screen: `LilyBouquet` (`js/steps/lily.js`, `CONFIG.home.lily`), a bouquet that blooms and shows notes on tap, plus petals drifting behind `#home`.
 - The secret room (`#room`, `SecretRoom`) opens from a button under the ticket or the home tile. It is not a `data-step` section, so it does not count in `Wizard.total`. It has the sealed love letter, a countdown + .ics calendar file, the photo carousel, "reasons I like you" flip cards, notes, a prank door that only opens after 5 taps (a frog saying sorry, `CONFIG.room.prank`), and a door marked "you don't need to open this one" that opens to a more personal message (`CONFIG.room.door`), and "the last door" at the very end with another message (`CONFIG.room.lastDoor`); texts in `CONFIG.room`. Its back button goes to her home screen once she has said yes ("Back to registration", to the ticket, only before that).
 - A "Start over" button (`.js-restart`, `CONFIG.restart`) under the ticket and in the secret room needs a second tap, then clears saved progress and reloads from the envelope.

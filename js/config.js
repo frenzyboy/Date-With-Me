@@ -456,8 +456,35 @@ CONFIG.home = {
     { id: "replay", emo: "💌", t: "Try the invitation again", s: "Your real yes stays safe" },
     { id: "photos", emo: "📷", t: "Photos", s: "All of them, no doors" },
     { id: "games",  emo: "🎮", t: "Minigames", s: "Beat your best" },
+    { id: "covers", emo: "🎵", t: "Covers", s: "Songs and piano 🎶" },
     { id: "room",   emo: "🚪", t: "Secret room", s: "Letters, doors and a frog" }
   ],
+  // The 🎵 Covers screen (js/steps/covers.js). Files in media/covers/ (copies of the Video/ folder).
+  // length = shown before the file loads. Titles are placeholders: put the real song names here.
+  covers: {
+    title: "Covers 🎵",
+    hint: "Songs and piano, just for you. The background music takes a break while one plays.",
+    songsTitle: "Song covers 🎤",
+    songsHint: "Press play. Headphones recommended. 🎧",
+    pianoTitle: "Piano covers 🎹",
+    pianoHint: "Every white key is one cover. Press one to start the recital. 🎹",
+    stageIdle: "The stage is ready. Pick a key.",
+    nowPlaying: "Now playing: {title}",
+    recitalDone: "That's the whole recital. Encore? Press any key. 👏",
+    big: "Watch it big ⛶",
+    songs: [
+      { src: "media/covers/song-1.mp4", title: "Song cover #1", length: "0:43" },
+      { src: "media/covers/song-2.mp4", title: "Song cover #2", length: "1:01" },
+      { src: "media/covers/song-3.mp4", title: "Song cover #3", length: "1:00" },
+      { src: "media/covers/song-4.mp4", title: "Song cover #4", length: "1:00" }
+    ],
+    piano: [
+      { src: "media/covers/piano-1.mp4", poster: "media/covers/piano-1.webp", title: "Piano cover #1", length: "0:41", note: "Live recital · front row 💗" },
+      { src: "media/covers/piano-2.mp4", poster: "media/covers/piano-2.webp", title: "Piano cover #2", length: "0:40", note: "Live recital · front row 💗" },
+      { src: "media/covers/piano-3.mp4", poster: "media/covers/piano-3.webp", title: "Piano cover #3", length: "0:39", note: "Live recital · front row 💗" },
+      { src: "media/covers/piano-4.mp4", poster: "media/covers/piano-4.webp", title: "Piano cover #4", length: "0:35", note: "Live recital · front row 💗" }
+    ]
+  },
   // Under the ticket (the first time) and in the secret room
   homeButton: "Go to my place 🏠",
   roomBack: "Back home",

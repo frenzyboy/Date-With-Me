@@ -284,3 +284,8 @@ button.dash-card:hover { border-color: var(--accent); }
 .act-when { color: var(--muted); font-family: var(--mono); font-size: 12px; }
 @media (max-width: 560px) { .activity li { grid-template-columns: 1fr; gap: 0; } }
 .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+/* Hannah tab: the card with her invitation's link */
+.h-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 6px; padding: 16px 18px; }
+.h-invite h3 { margin: 0 0 4px; }
+.h-invite p { margin: 0; }
+.h-invite-btns { display: flex; flex-wrap: wrap; gap: 8px; }

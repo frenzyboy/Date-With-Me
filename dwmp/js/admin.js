@@ -58,12 +58,12 @@
     $("#gate").hidden = true;
     $("#admin").hidden = false;
     const [tab, sub] = location.hash.slice(1).split("/");
-    openTab(tab || "dashboard", sub);
+    openTab(tab || "hannah", sub);   // the Hannah tab is the first thing an admin sees
   }
 
   // ---------- tabs (#dashboard, #requests, #requests/<paymentId>) ----------
   function openTab(name, sub) {
-    if (!$(`[data-panel="${name}"]`)) name = "dashboard";
+    if (!$(`[data-panel="${name}"]`)) name = "hannah";
     $$("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     $$("[data-panel]").forEach(p => { p.hidden = p.dataset.panel !== name; });
     history.replaceState(null, "", `#${name}${sub ? `/${sub}` : ""}`);
@@ -353,7 +353,26 @@
   // ---------- Hannah 🔒: her photos (admin only, from private storage) ----------
   let hannahPhotos = [], viewing = 0;
   const hannahUrl = name => Api.url(`/api/admin/hannah/photo/${name.split("/").map(encodeURIComponent).join("/")}`);
+  // Her invitation's address: only the server knows it (HANNAH_URL)
+  let hannahLink = "";
+  async function loadHannahLink() {
+    if (hannahLink) return;
+    const res = await Api.call("GET", "/api/admin/hannah/link");
+    if (!guard(res)) return;
+    hannahLink = res.ok ? res.data.url : "";
+    $("#hannahOpen").hidden = $("#hannahCopy").hidden = !hannahLink;
+    if (hannahLink) $("#hannahOpen").href = hannahLink;
+    $("#hannahLinkNote").textContent = hannahLink
+      ? "Her Temporary Date Reservation page. Opens in a new tab."
+      : res.ok ? "No link set yet. Put HANNAH_URL=… in .env (on your PC) or add it as a Cloudflare secret (live)."
+               : (res.data.error || "Couldn't load the link.");
+  }
+  $("#hannahCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(hannahLink); toast("Link copied 💌"); }
+    catch { toast("Couldn't copy. Use Open and copy it from the address bar."); }
+  });
   async function loadHannah() {
+    loadHannahLink();
     if (hannahPhotos.length) return;
     const res = await Api.call("GET", "/api/admin/hannah/photos");
     if (!guard(res)) return;

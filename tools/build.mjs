@@ -59,12 +59,12 @@ const walk = rel => fs.readdirSync(path.join(root, rel), { withFileTypes: true }
   if (secret.split(/\s+/).some(w => w.length >= 3 && e.name.toLowerCase().includes(w.toLowerCase()))) named.push(r);
   if (e.isDirectory()) walk(r);
 });
-for (const dir of ["BMusic", "images"]) if (fs.existsSync(path.join(root, dir))) walk(dir);
+for (const dir of ["BMusic", "images", "media"]) if (fs.existsSync(path.join(root, dir))) walk(dir);
 if (named.length) throw new Error(`${named.length} file name(s) contain her second name: rename them and build again.`);
 
-for (const dir of ["BMusic", "images"]) {
+for (const dir of ["BMusic", "images", "media"]) {
   const from = path.join(root, dir);
   if (fs.existsSync(from)) fs.cpSync(from, path.join(root, "dist", dir), { recursive: true });
 }
 fs.writeFileSync(path.join(root, "dist/_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n");
-console.log("dist/ also has BMusic/, images/ and _headers for Cloudflare Pages");
+console.log("dist/ also has BMusic/, images/, media/ and _headers for Cloudflare Pages");

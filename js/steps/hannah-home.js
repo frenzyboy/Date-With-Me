@@ -1,8 +1,8 @@
 /* =========================================================
    HannahHome: her own place after she said yes (PLAN-HANNAH.md).
    After a saved yes, the page opens here instead of the secret room.
-   Five tiles: My ticket, Try the invitation again (a replay), Photos,
-   Minigames (Minigames class) and the Secret room (SecretRoom, unchanged).
+   Six tiles: My ticket, Try the invitation again (a replay), Photos,
+   Minigames (Minigames class), Covers (Covers class) and the Secret room (SecretRoom, unchanged).
    None of these screens are data-step sections, so Wizard.total doesn't change.
 
    Replay: the page reloads in "replay" mode (Progress.MODE) with its own saved
@@ -14,11 +14,12 @@ class HannahHome {
   constructor(app) {
     this.app = app;
     this.cfg = CONFIG.home;
-    this.screens = ["#home", "#homeTicket", "#homePhotos", "#homeGames", "#homeGame"].map(s => $(s));
+    this.screens = ["#home", "#homeTicket", "#homePhotos", "#homeGames", "#homeGame", "#homeCovers"].map(s => $(s));
     this.seen = new Set();
     this.mascot = new Mascot($("#bearHome"), "happy");
     this.lily = new LilyBouquet(app, $("#lilyBtn"), $("#lilyNote"), $("#lilyHint"));
     this.games = new Minigames(app, this);
+    this.covers = new Covers(app, this);
     this.photosBuilt = false;
     this.buildTiles();
 
@@ -50,6 +51,7 @@ class HannahHome {
 
   // ---------- screens
   hideAll() {
+    if (this.covers) this.covers.stop();   // a cover playing stops when she leaves its screen
     $$("section[data-step]").forEach(s => s.hidden = true);
     $("#saveRow").hidden = true;
     this.screens.forEach(s => s.hidden = true);
@@ -97,6 +99,7 @@ class HannahHome {
       replay: () => this.startReplay(),
       photos: () => this.openPhotos(),
       games: () => this.games.openList(),
+      covers: () => this.covers.open(),
       room: () => this.app.room.open()
     };
     this.cfg.tiles.forEach(t => {

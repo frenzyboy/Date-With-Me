@@ -8,6 +8,8 @@ class App {
     this.state = { activity: null, date: "", slot: null, ticketNo: "", quizScore: null, quizTotal: 0, moods: {}, hearts: null, pickups: [], roomSeen: false };
     this.answered = false;
     this.ticketBlob = null;
+    this.frozen = null;     // after the yes: the snapshot Progress keeps saving (see collect)
+    this.checkReplay();
     // Opened from disk: make the name lock now. The published build already has it (tools/build.mjs).
     if (!CONFIG.NAME_LOCK) CONFIG.NAME_LOCK = NameLock.make(CONFIG.SECOND_NAME);
 
@@ -41,6 +43,7 @@ class App {
     new Mascot($("#bearT"), "happy");                  // ticket
     this.share = new Share(this);
     this.room = new SecretRoom(this);                  // after the ticket
+    this.home = new HannahHome(this);                  // her place, after the yes
     this.setupDownloads();
     this.setupBuddyReactions();
     this.setupRestart();
@@ -50,11 +53,25 @@ class App {
       $("#selfie").addEventListener("change", () => setTimeout(() => this.portrait.draw(), 50));
     }
 
-    this.progress = new Progress(() => this.collect());
+    // A replay from her home screen has its own saved progress (see HannahHome)
+    this.progress = new Progress(() => this.collect(), this.replay ? Progress.REPLAY : Progress.KEY);
     const saved = this.progress.load();
     // The envelope shows on every visit until she has got past the gate (nothing to restore before that)
     if (saved && saved.v === 1 && saved.intro && saved.gate) this.restore(saved);
-    else this.intro.play().then(() => { this.introDone = true; this.wizard.go(1); });
+    else {
+      // A replay skips the name gate: she already passed it for real
+      if (this.replay) { RUNTIME.secondName = this.realSave.second; this.gate.pass(); }
+      this.intro.play().then(() => { this.introDone = true; this.wizard.go(1); });
+    }
+  }
+
+  // Replay mode: only when a replay was started from the home screen and her real yes is saved
+  checkReplay() {
+    Progress.handleReset();
+    this.realSave = Progress.read(Progress.KEY);
+    const r = this.realSave;
+    this.replay = Progress.read(Progress.MODE) === "replay" && !!(r && r.yes && r.gate && r.second);
+    if (!this.replay) Progress.remove(Progress.MODE);
   }
 
   firstName() { return this.applicant.firstName(); }
@@ -73,7 +90,10 @@ class App {
     if (key === "final") return this.final.run();
     if (key === "terms") this.signature.resize();
     if (key === "game") this.game.resize();
-    if (key === "ticket") setTimeout(() => this.sfx.thunk(), 1400 * this.pacer.speed);   // APPROVED stamp
+    if (key === "ticket") {
+      setTimeout(() => this.sfx.thunk(), 1400 * this.pacer.speed);   // APPROVED stamp
+      $("#homeBtn").hidden = !this.home.available();
+    }
     const parts = [...sec.children];
     if (!fresh) return this.pacer.show(parts);
     this.pacer.reveal(parts).then(() => { if (key === "ticket") this.showSaveRow(); });
@@ -160,9 +180,10 @@ class App {
     });
   }
 
+  // Clears everything: her booking, a replay in progress and the minigame scores
   startOver() {
     this.progress.enabled = false;   // so the save on page unload doesn't write it back
-    this.progress.clear();
+    Progress.clearAll();
     location.reload();
   }
 
@@ -240,6 +261,8 @@ class App {
 
   // ---------- remember progress (see Progress)
   collect() {
+    // After the yes her booking stays exactly as it was (minigames reuse the steps); only the room visit changes
+    if (this.frozen) return { ...this.frozen, key: this.room.isOpen ? "room" : "home", roomSeen: this.state.roomSeen || !!this.frozen.roomSeen };
     const s = this.state, cur = this.wizard.current;
     const key = this.room.isOpen ? "room" : cur ? this.wizard.section(cur).dataset.key : "gate";
     return {
@@ -282,14 +305,16 @@ class App {
     this.sfx.quiet = false;
     this.progress.enabled = true;
 
-    // She already said yes: straight to the secret room (her "home page")
+    // She already said yes: straight to her home screen (a replay goes back to its ticket)
     if (d.yes && d.ticketNo && this.state.activity && this.state.date && this.state.slot) {
       this.answered = true;
       this.state.ticketNo = d.ticketNo;
       this.final.started = true;
       this.fillTicket();
       this.ticketBlob = this.ticket.render();
-      this.room.open();
+      if (this.replay) { this.wizard.go(this.wizard.total + 1); return; }
+      this.frozen = d;
+      this.home.open();
       return;
     }
     // Otherwise back to the step she was on (the final question starts over from its beginning)

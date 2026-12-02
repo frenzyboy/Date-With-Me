@@ -20,7 +20,7 @@ class PhotoBooth {
     if (!quiet) { restart($("#flash"), "go"); this.app.sfx.shutter(); }
     this.polaroid.classList.remove("empty");
     restart(this.polaroid, "drop");
-    $("#polaroidCaption").textContent = CONFIG.booth.caption;
+    $("#polaroidCaption").textContent = fill(CONFIG.booth.caption);
     this.mascot.set("happy");
     this.note.textContent = fill(CONFIG.booth.taken);
     $("#shyBtn").hidden = true;

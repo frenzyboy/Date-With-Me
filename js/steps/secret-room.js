@@ -2,7 +2,8 @@
    Secret room: a small home page after the ticket.
    Sealed love letter, countdown + add to calendar, photo carousel,
    "reasons I like you" flip cards, a note about the date, a note from {me},
-   and a button back to the registration (the ticket).
+   and a button back to her home screen (HannahHome), or to the registration (the ticket)
+   the very first time, before she has a home screen.
    Not a wizard step, so it doesn't change the progress count.
    Texts live in CONFIG.room.
    ========================================================= */
@@ -95,7 +96,7 @@ class SecretRoom {
     set("#prankSign", R.prank.sign);
     set("#prankSorry", R.prank.sorry);
     if (!this.prankTaps) set("#prankHint", R.prank.hint);
-    $("#roomBackLabel").textContent = R.back;
+    $("#roomBackLabel").textContent = this.app.home.available() ? CONFIG.home.roomBack : R.back;
     $$(".js-ticket-no").forEach(el => el.textContent = this.app.state.ticketNo || "#LOVE");
   }
 
@@ -350,8 +351,7 @@ class SecretRoom {
     this.app.state.roomSeen = true;
     this.fillTexts();
     this.buildSlides();
-    $$("section[data-step]").forEach(s => s.hidden = true);
-    $("#saveRow").hidden = true;
+    this.app.home.hideAll();
     this.app.buddy.enter("room");
     this.sec.hidden = false;
     restart(this.sec, "enter");
@@ -374,12 +374,18 @@ class SecretRoom {
     this.app.progress.save();
   }
 
-  // Back to the registration: the ticket and its downloads
-  close() {
+  // Hides the room (and stops its timers) without going anywhere
+  leave() {
     this.isOpen = false;
     this.stopAuto();
     clearInterval(this.clock);
     this.sec.hidden = true;
+  }
+
+  // Back to her home screen, or to the registration (the ticket and its downloads) before she has one
+  close() {
+    this.leave();
+    if (this.app.home.available()) return this.app.home.open();
     const ticket = this.app.wizard.total + 1, seen = this.app.wizard.visited.has(ticket);
     this.app.wizard.go(ticket);
     if (seen) { $("#saveRow").hidden = false; $("#saveRow").classList.remove("pre"); }

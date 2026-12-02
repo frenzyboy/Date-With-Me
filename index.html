@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/bear.css">
 <link rel="stylesheet" href="css/extras.css">
 <link rel="stylesheet" href="css/gallery.css">
+<link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/responsive.css">
 
 <!-- Body: background layers, music button and the step cards. -->
@@ -58,7 +59,7 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden>
   <button class="lb-close" id="lbClose" type="button" aria-label="Close">×</button>
   <button class="lb-nav prev" id="lbPrev" type="button" aria-label="Previous photo">‹</button>
-  <figure class="lb-figure"><img id="lbImg" alt="" draggable="false"><figcaption id="lbCap"></figcaption><p class="lb-hint" id="lbHint">Pinch or double-tap to zoom 🔍</p></figure>
+  <figure class="lb-figure"><img id="lbImg" alt="" draggable="false"><figcaption id="lbCap"></figcaption><p class="lb-hint" id="lbHint">Pinch or double-tap to zoom 🔍</p><button class="lb-dl dl-btn" id="lbDl" type="button" hidden>Download ⬇</button><p class="lb-status" id="lbStatus" aria-live="polite"></p></figure>
   <button class="lb-nav next" id="lbNext" type="button" aria-label="Next photo">›</button>
 </div>
 
@@ -81,6 +82,12 @@
   <div class="progress" aria-live="polite">
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="meta"><span id="stepLabel">Step 1 of 12 · Security check</span><span id="stepStatus">Processing your reservation…</span></div>
+  </div>
+
+  <!-- Shown during a replay from her home screen (HannahHome) -->
+  <div class="replay-bar" id="replayBar" hidden>
+    <span id="replayBarText"></span>
+    <button class="btn ghost js-replay-home" type="button"></button>
   </div>
 
   <!-- 1. Security checkpoint, then the welcome notice -->
@@ -404,10 +411,17 @@
       </div>
       <p class="small" id="portraitStatus" aria-live="polite"></p>
     </figure>
-    <div class="room-door">
+    <div class="room-door" id="roomDoor">
       <p class="small">Psst… ticket holders get access to something else 👀</p>
       <button class="btn" id="roomBtn" type="button">Enter the secret room 🔐</button>
+      <button class="btn" id="homeBtn" type="button" hidden></button>
       <button class="btn ghost js-restart" type="button"></button>
+    </div>
+    <!-- End of a replay: her real ticket is untouched -->
+    <div class="room-door replay-end" id="replayEnd" hidden>
+      <p class="lead" id="replayDone"></p>
+      <button class="btn js-replay-home" type="button"></button>
+      <button class="btn ghost" id="replayAgain" type="button"></button>
     </div>
   </div>
 
@@ -530,6 +544,76 @@
       <button class="btn ghost js-restart" type="button"></button>
     </div>
   </section>
+
+  <!-- Her place: the home screen after she said yes (HannahHome, CONFIG.home). Not data-step sections. -->
+  <section class="card home" id="home" hidden>
+    <span class="eyebrow" id="homeEyebrow"></span>
+    <div class="room-head">
+      <div class="bear-wrap small-bear" id="bearHome" aria-hidden="true"></div>
+      <div class="room-hello">
+        <h1 tabindex="-1" id="homeTitle"></h1>
+        <p class="small" id="homeIntro"></p>
+      </div>
+    </div>
+    <!-- Lilies, her favourite flower (LilyBouquet, CONFIG.home.lily) -->
+    <article class="lily-card">
+      <button class="lily-btn" id="lilyBtn" type="button" aria-label="A bouquet of lilies. Tap it."></button>
+      <div class="lily-text">
+        <span class="label" id="lilyTitle"></span>
+        <p class="lily-note" id="lilyNote" aria-live="polite"></p>
+        <p class="small" id="lilyHint"></p>
+      </div>
+    </article>
+    <div class="home-tiles" id="homeTiles" role="group" aria-label="Your place"></div>
+  </section>
+
+  <!-- My ticket -->
+  <section class="card home-ticket" id="homeTicket" hidden>
+    <span class="eyebrow" id="tkEyebrow"></span>
+    <h2 tabindex="-1" id="tkTitle"></h2>
+    <dl class="tk-facts" id="tkFacts"></dl>
+    <button class="tk-img" id="tkOpen" type="button" aria-label="Open the ticket big"><img id="tkImg" alt="Your ticket"></button>
+    <p class="small" id="tkHint"></p>
+    <div class="actions">
+      <button class="btn ghost js-home" type="button"></button>
+      <button class="btn dl-btn" id="tkDl" type="button" hidden></button>
+    </div>
+    <p class="small" id="tkStatus" aria-live="polite"></p>
+    <button class="btn ghost tk-full" id="tkFull" type="button"></button>
+  </section>
+
+  <!-- Photos, without the secret room -->
+  <section class="card home-photos" id="homePhotos" hidden>
+    <span class="eyebrow">Photos</span>
+    <h2 tabindex="-1" id="phTitle"></h2>
+    <p class="small" id="phHint"></p>
+    <div class="ph-sections" id="phSections"></div>
+    <div class="actions"><button class="btn ghost js-home" type="button"></button><span></span></div>
+  </section>
+
+  <!-- Minigames: the list (Minigames) -->
+  <section class="card home-games" id="homeGames" hidden>
+    <span class="eyebrow">Arcade · Ticket holders only</span>
+    <h2 tabindex="-1" id="gmTitle"></h2>
+    <p class="small" id="gmHint"></p>
+    <div class="home-tiles" id="gmList" role="group" aria-label="Minigames"></div>
+    <div class="gm-board" id="gmBoard"></div>
+    <div class="actions"><button class="btn ghost js-home" type="button"></button><span></span></div>
+  </section>
+
+  <!-- Minigames: one game (its parts are moved in here while it's open) -->
+  <section class="card home-game" id="homeGame" hidden>
+    <span class="eyebrow">Minigames</span>
+    <h2 tabindex="-1" id="gmName"></h2>
+    <p class="small" id="gmGameHint"></p>
+    <p class="gm-best" id="gmBest"></p>
+    <div class="gm-mount" id="gmMount"></div>
+    <div class="gm-top" id="gmTop" hidden></div>
+    <div class="actions">
+      <button class="btn ghost" id="gmBack" type="button"></button>
+      <button class="btn" id="gmAgain" type="button" hidden></button>
+    </div>
+  </section>
 </main>
 
 <!-- Scripts: plain (non-module) files so the page also opens straight from disk. Order matters. -->
@@ -565,4 +649,8 @@
 <script src="js/steps/runaway-button.js"></script>
 <script src="js/steps/gallery.js"></script>
 <script src="js/steps/secret-room.js"></script>
+<script src="js/steps/extra-games.js"></script>
+<script src="js/steps/minigames.js"></script>
+<script src="js/steps/lily.js"></script>
+<script src="js/steps/hannah-home.js"></script>
 <script src="js/app.js"></script>

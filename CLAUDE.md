@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A single shareable web page, the "Temporary Date Reservation System™". It's a playful step-by-step booking wizard that ends by asking someone out on a date. There's no login or backend. See [PLAN.md](PLAN.md) for the original concept, [PLAN-V2.md](PLAN-V2.md) for the checkpoint/pacing redesign and extras, and [PLAN-V3.md](PLAN-V3.md) for the 10-step booking.
+A single shareable web page, the "Temporary Date Reservation System™". It's a playful step-by-step booking wizard that ends by asking someone out on a date. There's no login or backend. See [PLAN.md](PLAN.md) for the original concept, [PLAN-V2.md](PLAN-V2.md) for the checkpoint/pacing redesign and extras, [PLAN-V3.md](PLAN-V3.md) for the 10-step booking, and [PLAN-HANNAH.md](PLAN-HANNAH.md) for her home screen after the yes.
 
 ## Layout
 
@@ -16,6 +16,7 @@ css/
   bear.css            the bear's mood toggles, extras (rain, plead) and animations
   extras.css          envelope, intro, corner bear, easter egg, pickup stars, share button, room letter/countdown/flip cards/door
   gallery.css         secret room photo sections (wall, instant photos, outfit fan, scratch card) and the big photo viewer
+  home.css            her home screen: tiles, my ticket, photos, minigames, replay bar, viewer download button
   responsive.css      phone tweaks and reduced motion
 js/                   plain scripts (not modules), loaded in the order index.html lists them
   config.js           CONFIG: all names, texts, activities, dates, terms, speed — edit content here
@@ -24,12 +25,13 @@ js/                   plain scripts (not modules), loaded in the order index.htm
                       Downloads, Confetti, Sfx, Progress, Buddy (corner bear), EasterEgg, Share
   steps/              Intro (envelope), NameGate (1), BearName (2), ApplicantForm (3), PhotoBooth (4), Quiz (5),
                       ChoiceTiles (6, 9), MoodSliders (7), PickupLines (8), HeartGame (10), SignaturePad (11),
-                      FinalQuestion + RunawayButton (12), Gallery + Lightbox (room photos), SecretRoom (after the ticket)
+                      FinalQuestion + RunawayButton (12), Gallery + Lightbox + ScratchCard (room photos), SecretRoom (after the ticket),
+                      extra-games (MemoryMatch, ScratchGame, FeedBear), Minigames, LilyBouquet, HannahHome (her home screen)
   render/             PortraitRenderer, TicketRenderer (canvas images)
   app.js              App: creates everything, connects the pieces, saves/restores progress; `const app` is global for testing
 tools/build.mjs       joins everything into dist/index.html and hides her second name
 BMusic/               background song
-images/hannah/        her photos in 4 batch folders, used by CONFIG.room.gallery
+images/hannah/        her photos in 4 batch folders (CONFIG.room.gallery) and ticket/ticket.webp (CONFIG.home.ticket.image)
 ```
 
 ## Working on it
@@ -38,14 +40,15 @@ images/hannah/        her photos in 4 batch folders, used by CONFIG.room.gallery
 - Progress is saved in the browser (localStorage), so a reload continues where you left off. Add `?reset=1` to start fresh.
 - The JS files share one global scope, so a file can only use classes/consts from files loaded before it. When adding a file, add its `<script>` tag in `index.html` in the right order.
 - Keep `index.html` free of `<html>`/`<head>`/`<body>` tags: the artifact publish step wraps the page.
-- Don't write her second name anywhere except `CONFIG.SECOND_NAME`: the build fails if it appears elsewhere in the output as a whole word, spelled exactly as in the config.
+- Don't write her second name anywhere except `CONFIG.SECOND_NAME`: the build fails if it appears elsewhere in the output as a whole word, spelled exactly as in the config, or anywhere in a file name under `images/` or `BMusic/` (those paths are public).
+- Progress keys live in `Progress` (`KEY`, `REPLAY`, `MODE`, `GAMES`); `?reset=1` and "Start over" clear all four.
 
 ## Publishing
 
 Artifact pages must have CSS and JS inline, so publish the built file, not `index.html`:
 
 1. `node tools/build.mjs` → `dist/index.html` (gitignored). It replaces `SECOND_NAME` with `NAME_LOCK` hashes.
-2. Publish `dist/index.html` to the existing artifact URL, with `BMusic/…mp3` and every photo in `CONFIG.room.gallery` in `files` (same paths; already stored on the artifact, so only new or changed photos need sending) and the `downloads` capability.
+2. Publish `dist/index.html` to the existing artifact URL, with `BMusic/…mp3`, every photo in `CONFIG.room.gallery` and `CONFIG.home.ticket.image` in `files` (same paths; already stored on the artifact, so only new or changed photos need sending) and the `downloads` capability.
 
 ### Cloudflare Pages (the public link)
 
@@ -61,7 +64,11 @@ Artifact pages must have CSS and JS inline, so publish the built file, not `inde
 - The corner bear (`Buddy`, `CONFIG.buddy`) shows on steps without their own bear and reacts to her picks.
 - Step 12 (final) runs fake processing, a "needs a moment to be brave" pause, then types the question in two parts. The No button dodges (`position: fixed` at random spots), the bear gets sadder (rain at 3 tries, sign at 5), and No turns into a second Yes after enough tries.
 - The ticket image (`TicketRenderer`) grows with its rows and includes her Polaroid selfie and signature when present. A "Send it to {me}" button (`Share`, `CONFIG.share`, currently turned off with `enabled: false`) shares the ticket image or opens WhatsApp.
-- The secret room (`#room`, `SecretRoom`) opens from a button under the ticket. It is not a `data-step` section, so it does not count in `Wizard.total`. It has the sealed love letter, a countdown + .ics calendar file, the photo carousel, "reasons I like you" flip cards, notes, a prank door that only opens after 5 taps (a frog saying sorry, `CONFIG.room.prank`), and a door marked "you don't need to open this one" that opens to a more personal message (`CONFIG.room.door`), and "the last door" at the very end with another message (`CONFIG.room.lastDoor`); texts in `CONFIG.room`. After she has said yes, a reload opens the room directly. "Back to registration" returns to the ticket.
+- Her home screen (`#home`, `HannahHome`, `CONFIG.home`): after a saved yes, a reload opens it (not the room). Tiles: My ticket (`CONFIG.home.ticket.image` as is; the drawn ticket if the file is missing), Try the invitation again (replay), Photos (all room batches + the ticket, `Lightbox` with download), Minigames, Secret room. Its screens (`#home`, `#homeTicket`, `#homePhotos`, `#homeGames`, `#homeGame`) are not `data-step` sections. Once she is home, `App.collect()` returns the frozen snapshot (`app.frozen`), so nothing on the home screen can change her booking.
+- Replay: the tile sets `Progress.MODE` to "replay" and reloads; the page then uses `Progress.REPLAY` for progress, skips the name gate (`gate.pass()` with her saved second name) and ends on a replay ticket with "Back home" (`#replayEnd`, `#replayBar`), which clears the replay and reloads.
+- Minigames (`Minigames`): the step games run on their own by moving their elements into `#gmMount` and back (`borrow`); each step class has small hooks for it (`HeartGame.onEnd/stop`, `Quiz.reset/onDone`, `RunawayButton.reset/onYes/onGiveUp`, `PickupLines.reset/onDone`). The photo booth game has its own file input so her real selfie is untouched. New games are in `extra-games.js`. Best scores are in `Progress.GAMES`, with the scoreboard data (plays, top 5 with dates) in its `_stats`: the 🏆 Scoreboard table on the games list and a Top 5 under each scored game (`score` in `CONFIG.home.games.list`; Catch the hearts also lists `CONFIG.game.myBest`).
+- Lilies (her favourite flower) on the home screen: `LilyBouquet` (`js/steps/lily.js`, `CONFIG.home.lily`), a bouquet that blooms and shows notes on tap, plus petals drifting behind `#home`.
+- The secret room (`#room`, `SecretRoom`) opens from a button under the ticket or the home tile. It is not a `data-step` section, so it does not count in `Wizard.total`. It has the sealed love letter, a countdown + .ics calendar file, the photo carousel, "reasons I like you" flip cards, notes, a prank door that only opens after 5 taps (a frog saying sorry, `CONFIG.room.prank`), and a door marked "you don't need to open this one" that opens to a more personal message (`CONFIG.room.door`), and "the last door" at the very end with another message (`CONFIG.room.lastDoor`); texts in `CONFIG.room`. Its back button goes to her home screen once she has said yes ("Back to registration", to the ticket, only before that).
 - A "Start over" button (`.js-restart`, `CONFIG.restart`) under the ticket and in the secret room needs a second tap, then clears saved progress and reloads from the envelope.
 - In the secret room the letter and doors open one at a time (`SecretRoom.oneAtATime`); the two message doors play a knock-knock joke first (`knock` in `CONFIG.room.door` / `lastDoor`), with her answers as buttons.
 - Tapping any bear 10 times quickly opens the `EasterEgg` message.

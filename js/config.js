@@ -392,8 +392,9 @@ CONFIG.pickup = {
 // The little bear in the corner. Each reaction is [mood, text].
 // Moods: nervous, sad, happy, angry, think, suspicious, shocked
 CONFIG.buddy = {
-  steps: ["applicant", "activity", "mood", "pickup", "schedule", "terms"],
+  steps: ["applicant", "activity", "mood", "pickup", "schedule", "terms", "home"],
   enter: {
+    home:      ["happy", "Welcome back! I picked you some lilies. 🐻"],
     applicant: ["happy", "Psst, it's me, {bear}. I'll be down here. 👋"],
     activity:  ["think", "Ooh, I love this part. Choose wisely."],
     mood:      ["happy", "Be honest. {me} is taking notes."],
@@ -422,6 +423,120 @@ CONFIG.buddy = {
     noBack:  ["angry", "There's no going back! Only forward! 😤"],
     agree:   ["happy", "Agreed! Now sign it, officially. ✍️"],
     signed:  ["happy", "Beautiful signature. Very official. 🖋️"]
+  }
+};
+
+// Her own place (PLAN-HANNAH.md): the home screen she lands on after she said yes.
+// {her} = her first name, {me}, {bear}/{Bear}, {ticket} = her ticket number,
+// {activity} / {date} / {time} = what she picked. {best} = a game's best score.
+CONFIG.home = {
+  label: "{her}'s place 🏠",
+  status: "Welcome back ✔",
+  eyebrow: "Members only · Ticket {ticket}",
+  title: "Welcome back, {her} 💗",
+  intro: "This is your place now. Pick anything, as often as you like. {Bear} keeps the key.",
+  back: "← Back home",
+  // The lily bouquet under the greeting (lilies are her favourite). The first two bloom when she arrives,
+  // the third opens on her first tap; every tap after that shows the next note.
+  lily: {
+    title: "Lilies, for you",
+    first: "{me} heard lilies are your favourite. These ones never wilt. 🤍",
+    hint: "Tap the lilies 🌸",
+    notes: [
+      "The last bud opened just for you. 🌸",
+      "Fun fact: lilies stand for pure, honest love. No comment. 😌",
+      "{Bear} tried to pick these himself. It was a whole thing. 🐻",
+      "A lily for every time you made {me} smile. He ran out of space. 💗",
+      "Still blooming. Just like the way he feels about you. 🤍"
+    ]
+  },
+  // The tiles, in order. id: ticket, replay, photos, games, room
+  tiles: [
+    { id: "ticket", emo: "🎟️", t: "My ticket", s: "See it big, save it" },
+    { id: "replay", emo: "💌", t: "Try the invitation again", s: "Your real yes stays safe" },
+    { id: "photos", emo: "📷", t: "Photos", s: "All of them, no doors" },
+    { id: "games",  emo: "🎮", t: "Minigames", s: "Beat your best" },
+    { id: "room",   emo: "🚪", t: "Secret room", s: "Letters, doors and a frog" }
+  ],
+  // Under the ticket (the first time) and in the secret room
+  homeButton: "Go to my place 🏠",
+  roomBack: "Back home",
+
+  ticket: {
+    title: "Your ticket 🎟️",
+    // The ticket image (shown as it is). If it's missing, the ticket drawn by the page is shown instead.
+    // Keep her second name out of this file name: the image is published next to the page.
+    image: "images/hannah/ticket/ticket.webp",
+    hint: "Tap it to see it big.",
+    download: "Download ticket 🎟️",
+    saved: "Ticket saved! 💖",
+    full: "Open the full registration (portrait & more) →"
+  },
+
+  photos: {
+    title: "Photos 📷",
+    hint: "Every photo from the secret room, no doors to open. Tap one to see it big and save it.",
+    ticket: "The ticket",
+    ticketCaption: "Ticket {ticket} 🎟️"
+  },
+
+  replay: {
+    bar: "🔁 Replay · your real ticket is safe",
+    done: "That was a replay. Your real yes and ticket are still safe 💗",
+    home: "Back home 🏠",
+    again: "Play it again 🔁"
+  },
+
+  games: {
+    title: "Minigames 🎮",
+    hint: "Play any of them, as often as you like. Your best scores are kept on this phone.",
+    back: "← All games",
+    again: "Play again 🔁",
+    noBest: "Not played yet",
+    // The scoreboard (games list) and each game's top 5. {me} = MY_NAME, {n} = rounds played in all
+    board: {
+      title: "🏆 Scoreboard",
+      game: "Game", best: "Best", plays: "Played",
+      total: "{n} rounds played in all. Tap a game to play it.",
+      top: "Top 5",
+      empty: "No scores yet. This is your chance. 😏",
+      me: "{me}'s record"
+    },
+    // score: how one result is shown on the scoreboard ({v}); games without it have no top 5
+    // best: how the best score is shown ({best})
+    list: [
+      { id: "heart",   emo: "💘", t: "Catch the hearts", s: "10 seconds, tap fast", best: "Best: {best} hearts", score: "{v} hearts",
+        hint: "Tap as many falling hearts as you can. 🍯 honey jars are worth 5!" },
+      { id: "quiz",    emo: "💞", t: "The quiz", s: "How well do you know {me}?", best: "Best: {best} of 5", score: "{v} of 5",
+        hint: "Same 5 questions. Can you get them all?" },
+      { id: "runaway", emo: "🙅", t: "Catch the No button", s: "It runs away", best: "Fastest: {best}s", score: "{v}s",
+        hint: "Try to press No. It gives up after a while… how fast can you make it give up?",
+        q1: "Try to press No, {her}.", q2: "Go on. I dare you. 😏",
+        win: "Yes again! {Bear} knew it. 💖", gaveUp: "No gave up after {secs}s. 😤" },
+      { id: "pickup",  emo: "⭐", t: "Pickup lines", s: "Rate them again", best: "Favourite: “{best}”",
+        hint: "Rate them again. Your favourite one is kept." },
+      { id: "booth",   emo: "📸", t: "Photo booth", s: "A new Polaroid", best: "Last Polaroid kept 📸",
+        hint: "Take a new photo. It stays on this phone, never uploaded. You can save it as a Polaroid.",
+        caption: "Rating: 11/10 · Approved by {bear} ✔", download: "Download Polaroid 🖼️", saved: "Polaroid saved 📸" },
+      { id: "memory",  emo: "🃏", t: "Memory match", s: "Find the pairs", best: "Best: {best} moves", score: "{v} moves",
+        hint: "Flip two cards at a time and find the matching photos.",
+        moves: "Moves: {moves}", done: "All pairs in {moves} moves! 🎉" },
+      { id: "scratch", emo: "✨", t: "Scratch to reveal", s: "A photo and a note", best: "Scratched: {best}",
+        hint: "Rub the card with your finger.", cover: "Scratch me ✨", next: "Another one ✨",
+        notes: [
+          "Reminder: you're the prettiest applicant. Officially. 💗",
+          "{me} smiled while picking this one. 🙈",
+          "Fun fact: {Bear} has a crush on you too. 🐻",
+          "This one made {me} forget what he was saying. 👀",
+          "Certified 11/10. No filter, no notes. ✨",
+          "{me} misses you. Just so you know. 🤍",
+          "Proof that the camera loves you. 📸"
+        ] },
+      { id: "feed",    emo: "🐻", t: "Feed the bear", s: "Catch treats for {bear}", best: "Best: {best} treats", score: "{v} treats",
+        hint: "Drag the bear left and right to catch the falling treats. Don't catch the 🌶️!",
+        seconds: 20, start: "Start 🍯",
+        low: "{Bear} is still a little hungry, but very happy you tried. 🥺", mid: "{Bear} is full and happy. 😋", high: "{Bear} is SO full. Best caretaker ever. 💖" }
+    ]
   }
 };
 

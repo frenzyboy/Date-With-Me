@@ -14,6 +14,8 @@ class Downloads {
     }
     $$(".dl-btn").forEach(b => b.hidden = false);
   }
+  // Whether saving files works here (for download buttons made after the page loaded)
+  ready() { return !this.onClaude || !!this.api; }
   plain(blob, name) {
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement("a"), { href: url, download: name });

@@ -2,6 +2,7 @@
    Quiz: step 4, "How well do you know {me}?"
    One question at a time. Right answers get a ✔ CORRECT stamp; wrong ones show the real answer.
    Questions live in CONFIG.quiz.
+   Also a minigame on her home screen (Minigames): reset() starts over, onDone(score) runs at the end.
    ========================================================= */
 class Quiz {
   constructor(app) {
@@ -10,6 +11,7 @@ class Quiz {
     this.i = 0;
     this.score = 0;
     this.locked = false;
+    this.onDone = null;
     this.mascot = new Mascot($("#bearQuiz"), "nervous");
     this.resultBear = new Mascot($("#bearQuizResult"), "shocked");
     this.opts = $("#quizOptions");
@@ -39,6 +41,15 @@ class Quiz {
       this.opts.appendChild(b);
     });
     restart($("#quizCard"), "swap");
+  }
+
+  // Back to question 1 (minigame "play again")
+  reset() {
+    this.i = 0;
+    this.score = 0;
+    $("#quizCard").hidden = false;
+    $("#quizResult").hidden = true;
+    this.show();
   }
 
   stamp(tile, text, kind) {
@@ -121,5 +132,6 @@ class Quiz {
     $("#quizScore").textContent = fill(R.score).replace("{score}", this.score).replace("{total}", this.items.length);
     $("#quizNext").hidden = false;     // Continue only appears once the quiz is done
     $("#quizNext").disabled = false;
+    if (this.onDone) this.onDone(this.score);
   }
 }

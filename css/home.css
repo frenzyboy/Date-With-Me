@@ -1,0 +1,166 @@
+/* =========================================================
+   Her place (HannahHome): home screen tiles, my ticket, photos,
+   minigames (Minigames + extra-games.js), the replay bar,
+   and the download button in the big photo viewer
+   ========================================================= */
+
+/* ---------- home screen tiles (two columns, the last one full width when it's alone) */
+.home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home-tile { align-content: start; min-height: 112px; }
+.home-tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+.home-tile .emo { font-size: 2rem; }
+.gm-tile-best { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-top: 2px; }
+
+/* ---------- replay bar (during a replay) */
+.replay-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 6px 6px 14px; border-radius: 16px; background: var(--card); border: 1.5px dashed var(--accent);
+  font-family: var(--mono); font-size: 12px; color: var(--accent);
+}
+.replay-bar .btn { min-height: 36px; padding-block: 6px; font-size: .9rem; }
+.replay-end .lead { text-align: center; font-weight: 700; }
+
+/* ---------- my ticket */
+.tk-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0; }
+.tk-facts dt { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-top: 3px; }
+.tk-facts dd { margin: 0; font-weight: 800; }
+.tk-img {
+  justify-self: center; width: min(280px, 100%); padding: 0; border: 0; border-radius: 14px; overflow: hidden;
+  background: var(--accent-soft); cursor: zoom-in; box-shadow: 0 16px 34px -18px rgba(63, 18, 41, .7);
+}
+.tk-img img { display: block; width: 100%; height: auto; min-height: 120px; }
+.tk-full { justify-self: center; font-size: .9rem; }
+
+/* ---------- photos */
+.ph-sections { display: grid; gap: 14px; }
+.ph-section { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); }
+.ph-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ph-thumb {
+  padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 3 / 4;
+  background: var(--accent-soft); cursor: zoom-in; box-shadow: 0 6px 14px -10px rgba(63, 18, 41, .7);
+}
+.ph-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.ph-ticket .ph-thumb img { object-position: top; }
+
+/* ---------- one game */
+.gm-best {
+  justify-self: start; padding: 4px 12px; border-radius: 99px; background: #fff; border: 1.5px solid var(--line);
+  font-family: var(--mono); font-size: 12px; color: var(--ink);
+}
+.gm-mount { display: grid; gap: 14px; }
+.gm-mount:empty { display: none; }
+.gm-extra { display: grid; gap: 12px; }
+.gm-mount .question { gap: 12px; }
+.gm-mount .answers { min-height: 160px; }
+
+/* memory match */
+.mem-moves { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.mem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mem-card { padding: 0; border: 0; background: none; aspect-ratio: 3 / 4; perspective: 600px; font: inherit; }
+.mem-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+.mem-card.up .mem-inner { transform: rotateY(180deg); }
+.mem-front, .mem-back {
+  position: absolute; inset: 0; border-radius: 10px; overflow: hidden; display: grid; place-items: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.mem-front { background: linear-gradient(150deg, #ffd1dc, #f7a6bd); box-shadow: 0 3px 0 #e98aa6; font-size: 1.6rem; }
+.mem-back { transform: rotateY(180deg); background: #fff; }
+.mem-back img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.mem-card.got .mem-back { box-shadow: inset 0 0 0 3px var(--stamp); }
+.mem-card.got { cursor: default; }
+.mem-note { text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .mem-card:not(.up) .mem-back, .mem-card.up .mem-front { visibility: hidden; }
+}
+
+/* feed the bear */
+.feed-stage { cursor: grab; touch-action: none; }
+.feed-stage:focus-visible { outline-offset: 2px; }
+.feed-bear { position: absolute; left: 0; bottom: -6px; width: 84px; pointer-events: none; will-change: transform; }
+.feed-bear .bear { width: 84px; height: 84px; display: block; }
+
+/* ---------- big photo viewer: download */
+.lb-dl {
+  border: 0; border-radius: 99px; padding: 8px 16px; min-height: 38px; font-weight: 800; font-size: .9rem;
+  background: rgba(255, 255, 255, .16); color: #fff; touch-action: manipulation;
+}
+.lb-dl:hover { background: rgba(255, 255, 255, .26); }
+.lb-status { margin: 0; min-height: 1.2em; color: rgba(255, 255, 255, .75); font-size: .85rem; }
+.lb-status:empty { display: none; }
+.lightbox.is-zoomed .lb-dl { opacity: 0; pointer-events: none; }
+
+@media (max-width: 420px) {
+  .home-tile { min-height: 104px; }
+  .ph-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mem-grid { gap: 6px; }
+}
+.lb-figure img { max-height: calc(100vh - 210px); max-height: calc(100dvh - 210px); }
+
+/* ---------- lilies (LilyBouquet): her favourite flower */
+.lily-card {
+  display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px;
+  padding: 10px 16px 10px 8px; border-radius: 16px;
+  background: linear-gradient(135deg, #fff 0%, #fff4f7 55%, #f3f8ea 100%); border: 1.5px solid var(--line);
+}
+.lily-btn { padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; border-radius: 12px; }
+.lily-svg { display: block; width: 150px; height: auto; overflow: visible; }
+.lily-text { display: grid; gap: 4px; }
+.lily-note { font-weight: 700; color: var(--ink); line-height: 1.4; }
+.lily-note.pop { animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* each lily: petals and stamens unfold from a bud when it gets .open */
+.lily-svg * { transform-box: fill-box; }
+.lily-flower .lp { transform-origin: 50% 100%; transform: scale(.12, .3); opacity: 0;
+  transition: transform .9s cubic-bezier(.3, 1.5, .5, 1) var(--d), opacity .35s ease var(--d); }
+.lily-flower .lily-stamens { transform-origin: 50% 50%; transform: scale(0); transition: transform .6s ease .5s; }
+.lily-flower .lily-bud { transform-origin: 50% 100%; transition: transform .5s ease, opacity .4s ease; }
+.lily-flower.open .lp { transform: none; opacity: 1; }
+.lily-flower.open .lily-stamens { transform: none; }
+.lily-flower.open .lily-bud { transform: scale(.4); opacity: 0; }
+.lily-flower.open .lily-head { transform-origin: 50% 100%; animation: lilySway 5s ease-in-out infinite; }
+.lily-flower:not(.open) .lily-head { transform-origin: 50% 100%; animation: lilySway 7s ease-in-out infinite; }
+.lily-btn.sway .lily-svg { animation: lilyShake .7s ease; }
+@keyframes lilySway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes lilyShake { 25% { transform: rotate(-4deg); } 60% { transform: rotate(3deg); } }
+
+/* petals drifting behind the home screen */
+.home { overflow: hidden; }
+.home > :not(.petals) { position: relative; z-index: 1; }
+.petals { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.petal {
+  position: absolute; top: -40px; left: var(--x); width: 16px; height: 32px; opacity: .55;
+  animation: petalFall var(--t) linear var(--delay) infinite;
+}
+.petal svg { width: 100%; height: 100%; display: block; transform: scale(var(--s)) rotate(var(--r)); }
+@keyframes petalFall {
+  0% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(26px, 55vh) rotate(160deg); }
+  100% { transform: translate(-10px, 115vh) rotate(320deg); }
+}
+
+@media (max-width: 420px) {
+  .lily-card { grid-template-columns: 118px minmax(0, 1fr); padding: 8px 12px 8px 4px; gap: 8px; }
+  .lily-svg { width: 118px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lily-flower .lp, .lily-flower .lily-stamens { transform: none; opacity: 1; }
+}
+
+/* ---------- scoreboard (games list) and top 5 (one game) */
+.gm-board, .gm-top { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); }
+.board { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.board th { font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-align: left; padding: 0 6px 6px; }
+.board th:nth-child(n+2), .board td:nth-child(n+2) { text-align: right; white-space: nowrap; }
+.board td { padding: 9px 6px; border-top: 1px dashed var(--line); font-weight: 700; }
+.board td:nth-child(2) { color: var(--accent); }
+.board td:nth-child(3) { font-family: var(--mono); font-weight: 500; color: var(--muted); }
+.board tbody tr { cursor: pointer; }
+.board tbody tr:hover, .board tbody tr:focus-visible { background: var(--accent-soft); outline: none; }
+.top-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.top-list li { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; }
+.top-list li:nth-child(odd) { background: #fff7f9; }
+.top-list .medal { font-size: 1.15rem; text-align: center; font-family: var(--mono); color: var(--muted); }
+.top-list .when { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.top-list li.new { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.top-list li.rival { background: #f3f8ea; }
+.top-list li.rival b { color: var(--stamp); }

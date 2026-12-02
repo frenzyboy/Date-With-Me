@@ -5,11 +5,13 @@
      outfits  — a fanned hand of tall cards that spread out on tap
      scratch  — one photo under a scratch-card layer she rubs off
    Tapping any photo opens it big in the Lightbox (swipe or arrows to move;
-   pinch, double-tap or mouse wheel to zoom, drag to look around while zoomed).
+   pinch, double-tap or mouse wheel to zoom, drag to look around while zoomed;
+   a Download button saves the photo shown).
    Built the first time the room opens, so captions can use her name.
    ========================================================= */
 class Lightbox {
-  constructor() {
+  constructor(app) {
+    this.app = app;
     this.el = $("#lightbox");
     this.img = $("#lbImg");
     this.cap = $("#lbCap");
@@ -20,6 +22,7 @@ class Lightbox {
     $("#lbClose").addEventListener("click", () => this.close());
     $("#lbPrev").addEventListener("click", () => this.show(this.i - 1));
     $("#lbNext").addEventListener("click", () => this.show(this.i + 1));
+    $("#lbDl").addEventListener("click", e => { e.stopPropagation(); this.download(); });
     // Tap the dark area to close (but not right after a swipe)
     this.el.addEventListener("click", e => {
       if (this.swiped) { this.swiped = false; return; }
@@ -149,9 +152,29 @@ class Lightbox {
     this.img.src = p.src;
     this.img.alt = p.caption || "Photo";
     this.cap.textContent = p.caption || "";
+    $("#lbStatus").textContent = "";
     $("#lbPrev").hidden = $("#lbNext").hidden = n < 2;
     restart(this.img, "lb-in");
   }
+  // Saves the photo shown. p.file = file name to use, otherwise Photo-N plus the photo's own extension.
+  async download() {
+    const p = this.list[this.i], status = $("#lbStatus");
+    const ext = (p.src.match(/\.(\w+)(?:[?#].*)?$/) || [, "jpg"])[1];
+    const name = p.file || `Photo-${this.i + 1}.${ext}`;
+    // Opened from disk, the browser blocks reading the file: a plain link still downloads it there
+    if (location.protocol === "file:") {
+      const a = Object.assign(document.createElement("a"), { href: p.src, download: name });
+      document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    status.textContent = "Saving…";
+    await this.app.downloads.save(async () => {
+      const r = await fetch(p.src);
+      if (!r.ok) throw new Error("not found");
+      return r.blob();
+    }, name, status, "Saved 📥");
+  }
+
   close() {
     this.resetZoom();
     this.ptrs.clear();
@@ -167,7 +190,7 @@ class Gallery {
     this.app = app;
     this.text = text;
     this.cfg = CONFIG.room.gallery || {};
-    this.lightbox = new Lightbox();
+    this.lightbox = new Lightbox(app);
     this.built = false;
     this.sc = null;   // scratch card state
   }
@@ -278,47 +301,86 @@ class Gallery {
     });
   }
 
-  // ---------- scratch to reveal
+  // ---------- scratch to reveal (the scratching itself is ScratchCard)
   buildScratch() {
     const c = this.cfg.scratch, box = this.head("#galScratch", c);
     if (!box) return;
-    const s = this.sc = { c, box, wrap: $("#scratch", box), cv: $("#scratch canvas", box), img: $("#scratch img", box), done: false, painted: false };
-    s.img.src = this.url(c.photo.src);
-    s.img.alt = this.text(c.photo.caption || "Photo");
+    const wrap = $("#scratch", box), img = $("img", wrap);
+    img.src = this.url(c.photo.src);
+    img.alt = this.text(c.photo.caption || "Photo");
+    this.sc = new ScratchCard(wrap, () => this.text(c.cover || "Scratch me ✨"), () => this.scratchDone(box, c));
+    wrap.addEventListener("click", () => { if (this.sc.done) this.lightbox.open([{ src: img.src, caption: img.alt }], 0); });
+  }
+  scratchPaint() { if (this.sc) this.sc.paint(); }
+  scratchDone(box, c) {
+    $(".js-gal-hint", box).textContent = "";
+    const cap = $("#scratchCaption");
+    cap.textContent = this.text(c.photo.caption || "");
+    cap.hidden = false;
+    this.app.confetti.burst(80);
+    this.app.sfx.chime();
+  }
+}
+
+/* =========================================================
+   ScratchCard: a photo under a pink layer she rubs off with a finger.
+   wrap = an element holding an <img> and a <canvas> (class "scratch").
+   cover() = the text painted on the layer; onDone() runs once over 55% is scratched off.
+   Used by the secret room (Gallery) and the "scratch to reveal" minigame.
+   ========================================================= */
+class ScratchCard {
+  constructor(wrap, cover, onDone) {
+    this.wrap = wrap;
+    this.cv = $("canvas", wrap);
+    this.img = $("img", wrap);
+    this.cover = cover;
+    this.onDone = onDone;
+    this.done = false;
+    this.painted = false;
     let drawing = false, last = null, moves = 0;
-    s.cv.addEventListener("pointerdown", e => {
-      if (s.done) return;
+    this.cv.addEventListener("pointerdown", e => {
+      if (this.done) return;
       e.preventDefault();
-      s.cv.setPointerCapture(e.pointerId);
+      this.cv.setPointerCapture(e.pointerId);
       drawing = true;
-      last = this.scPoint(e);
-      this.scratchAt(last, last);
+      last = this.point(e);
+      this.at(last, last);
     });
-    s.cv.addEventListener("pointermove", e => {
+    this.cv.addEventListener("pointermove", e => {
       if (!drawing) return;
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-      (evs.length ? evs : [e]).forEach(ev => { const p = this.scPoint(ev); this.scratchAt(last, p); last = p; });
-      if (++moves % 8 === 0) this.scratchCheck();
+      (evs.length ? evs : [e]).forEach(ev => { const p = this.point(ev); this.at(last, p); last = p; });
+      if (++moves % 8 === 0) this.check();
     });
-    const end = () => { if (drawing) { drawing = false; this.scratchCheck(); } };
-    s.cv.addEventListener("pointerup", end);
-    s.cv.addEventListener("pointercancel", end);
-    window.addEventListener("resize", () => { if (!s.done) this.scratchPaint(true); });
-    s.wrap.addEventListener("click", () => { if (s.done) this.lightbox.open([{ src: s.img.src, caption: s.img.alt }], 0); });
+    const end = () => { if (drawing) { drawing = false; this.check(); } };
+    this.cv.addEventListener("pointerup", end);
+    this.cv.addEventListener("pointercancel", end);
+    window.addEventListener("resize", () => { if (!this.done) this.paint(true); });
   }
-  scPoint(e) {
-    const r = this.sc.cv.getBoundingClientRect();
+
+  // A new photo under a fresh layer
+  reset(src, alt) {
+    this.done = false;
+    this.painted = false;
+    this.wrap.classList.remove("done");
+    this.img.src = src;
+    this.img.alt = alt || "Photo";
+    this.paint(true);
+  }
+
+  point(e) {
+    const r = this.cv.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   }
-  // Paints the pink scratch layer (again after a resize, which starts it over)
-  scratchPaint(force = false) {
-    const s = this.sc;
-    if (!s || s.done || (s.painted && !force)) return;
-    const r = s.cv.getBoundingClientRect();
+  // Paints the pink scratch layer (again after a resize, which starts it over).
+  // Needs the card on screen to know its size.
+  paint(force = false) {
+    if (this.done || (this.painted && !force)) return;
+    const r = this.cv.getBoundingClientRect();
     if (!r.width) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), ctx = s.cv.getContext("2d");
-    s.cv.width = Math.round(r.width * dpr);
-    s.cv.height = Math.round(r.height * dpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), ctx = this.cv.getContext("2d");
+    this.cv.width = Math.round(r.width * dpr);
+    this.cv.height = Math.round(r.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = "source-over";
     const g = ctx.createLinearGradient(0, 0, r.width, r.height);
@@ -335,12 +397,12 @@ class Gallery {
     ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.shadowColor = "rgba(63,18,41,.35)"; ctx.shadowBlur = 8;
     ctx.font = `30px ${display}`;
-    ctx.fillText(this.text(s.c.cover || "Scratch me ✨"), r.width / 2, r.height / 2, r.width - 24);
+    ctx.fillText(this.cover(), r.width / 2, r.height / 2, r.width - 24);
     ctx.shadowColor = "transparent";
-    s.painted = true;
+    this.painted = true;
   }
-  scratchAt(a, b) {
-    const ctx = this.sc.cv.getContext("2d");
+  at(a, b) {
+    const ctx = this.cv.getContext("2d");
     ctx.globalCompositeOperation = "destination-out";
     ctx.lineWidth = 46; ctx.lineCap = "round"; ctx.lineJoin = "round";
     ctx.beginPath();
@@ -349,23 +411,15 @@ class Gallery {
     ctx.stroke();
   }
   // Counts how much is scratched off (sampling every 16th pixel); over 55% → reveal
-  scratchCheck() {
-    const s = this.sc;
-    if (s.done || !s.cv.width) return;
-    const d = s.cv.getContext("2d").getImageData(0, 0, s.cv.width, s.cv.height).data;
+  check() {
+    if (this.done || !this.cv.width) return;
+    const d = this.cv.getContext("2d").getImageData(0, 0, this.cv.width, this.cv.height).data;
     let clear = 0, total = 0;
     for (let i = 3; i < d.length; i += 64) { total++; if (d[i] < 32) clear++; }
-    if (clear / total > 0.55) this.scratchDone();
-  }
-  scratchDone() {
-    const s = this.sc;
-    s.done = true;
-    s.wrap.classList.add("done");
-    $(".js-gal-hint", s.box).textContent = "";
-    const cap = $("#scratchCaption");
-    cap.textContent = this.text(s.c.photo.caption || "");
-    cap.hidden = false;
-    this.app.confetti.burst(80);
-    this.app.sfx.chime();
+    if (clear / total > 0.55) {
+      this.done = true;
+      this.wrap.classList.add("done");
+      this.onDone();
+    }
   }
 }

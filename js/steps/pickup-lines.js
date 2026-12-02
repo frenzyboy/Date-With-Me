@@ -2,6 +2,8 @@
    PickupLines: she rates {me}'s cheesy pickup lines, 1 to 5 stars each.
    Low scores make the bear sad, high scores make it happy.
    Lines and replies live in CONFIG.pickup.
+   Also a minigame on her home screen (Minigames): reset() clears the stars,
+   onDone(ratings) runs once every line has a rating.
    ========================================================= */
 class PickupLines {
   constructor(app) {
@@ -10,6 +12,7 @@ class PickupLines {
     this.ratings = this.cfg.lines.map(() => 0);
     this.note = $("#pickupNote");
     this.next = $("#pickupNext");
+    this.onDone = null;
     this.cfg.lines.forEach((l, i) => $("#pickups").appendChild(this.card(l, i)));
   }
 
@@ -48,6 +51,7 @@ class PickupLines {
     const done = this.ratings.every(Boolean);
     this.next.disabled = !done;
     this.app.state.pickups = [...this.ratings];
+    if (done && !quiet && this.onDone) this.onDone([...this.ratings]);
     if (done && !quiet) {
       const avg = this.average();
       setTimeout(() => {
@@ -63,6 +67,13 @@ class PickupLines {
 
   // Text for the ticket, e.g. "⭐ 4.3 / 5"
   label() { return this.ratings.every(Boolean) ? `⭐ ${this.average().toFixed(1)} / 5` : "⭐ Not rated"; }
+
+  // No stars anywhere (minigame "play again")
+  reset() {
+    this.ratings = this.cfg.lines.map(() => 0);
+    $$(".star", $("#pickups")).forEach(s => { s.classList.toggle("on", false); s.setAttribute("aria-checked", "false"); });
+    this.note.textContent = "";
+  }
 
   restore(list) { (list || []).forEach((r, i) => { if (r && i < this.ratings.length) this.rate(i, r, true); }); }
 }

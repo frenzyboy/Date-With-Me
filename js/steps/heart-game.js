@@ -2,6 +2,8 @@
    HeartGame: step 8, a 10-second "catch the falling hearts" mini-game.
    She taps hearts (1 point) and honey jars (5 points). She always "wins".
    Texts and timing live in CONFIG.game.
+   Also a minigame on her home screen (Minigames): onEnd(score) is called after
+   every round there, and stop() ends a round early when she leaves.
    ========================================================= */
 class HeartGame {
   constructor(app) {
@@ -15,6 +17,8 @@ class HeartGame {
     this.score = 0;
     this.best = null;
     this.running = false;
+    this.round = 0;        // bumped by start() and stop(), so a countdown from an old round gives up
+    this.onEnd = null;
     this.w = 0; this.h = 0;
     this.mascot = new Mascot($("#bearGame"), "nervous");
     $("#gameSub").textContent = fill(this.cfg.intro);
@@ -37,7 +41,9 @@ class HeartGame {
   }
 
   async start() {
-    if (this.running) return;
+    if (this.running || this.counting) return;
+    const round = ++this.round;
+    this.counting = true;
     this.resize();
     const overlay = $("#gameOverlay"), title = $("#gameTitle");
     $("#gameStart").hidden = true;
@@ -48,7 +54,9 @@ class HeartGame {
       title.textContent = n;
       restart(title, "pop");
       await new Promise(r => setTimeout(r, 650));
+      if (round !== this.round) { this.counting = false; return; }
     }
+    this.counting = false;
     overlay.hidden = true;
     this.items = []; this.pops = []; this.score = 0;
     this.updateHud(this.seconds);
@@ -153,6 +161,19 @@ class HeartGame {
     this.app.confetti.burst(70);
     $("#gameNext").hidden = false;
     $("#gameNext").disabled = false;
+    if (this.onEnd) this.onEnd(this.score);
+  }
+
+  // Ends a round early (or its countdown) without a score, ready to play again
+  stop() {
+    this.round++;
+    this.counting = false;
+    if (this.running) { this.running = false; this.items = []; this.pops = []; this.draw(); }
+    $("#gameTitle").textContent = fill(this.cfg.badge);
+    $$("#gameStart, #gameSub").forEach(el => el.hidden = false);
+    $("#gameStart").textContent = "Play again 🔁";
+    $("#gameOverlay").hidden = false;
+    this.mascot.set("happy");
   }
 
   // {me}'s own record (CONFIG.game.myBest): shown before the first round, compared after each one

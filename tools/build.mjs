@@ -5,8 +5,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = rel => fs.readFileSync(path.join(root, rel), "utf8");
@@ -34,7 +32,9 @@ if (missing.length) throw new Error("Missing files: " + missing.join(", "));
 
 // Hide her second name: replace CONFIG.SECOND_NAME with hashes (NAME_LOCK), then make sure
 // the plain name appears nowhere in the output.
-const { NameLock } = require(path.join(root, "js/core/name-lock.js"));
+// name-lock.js is a plain browser script (package.json's "type": "module" stops require() from reading it),
+// so run its code here and take NameLock from it
+const { NameLock } = new Function("module", read("js/core/name-lock.js") + "\nreturn { NameLock };")({});
 const nameLine = /SECOND_NAME:\s*"([^"]*)",/;
 const m = html.match(nameLine);
 if (!m || !m[1].trim()) throw new Error("CONFIG.SECOND_NAME not found in js/config.js");
@@ -51,6 +51,17 @@ console.log(`dist/index.html written (${(html.length / 1024).toFixed(1)} KB)`);
 // Everything a static host (Cloudflare Pages) needs next to the page: the song and the photos,
 // plus a _headers file that asks search engines not to list the page.
 // Upload the whole dist/ folder there. (The claude.ai artifact only needs dist/index.html.)
+// The file names are public too (they're in the page), so none may contain her second name,
+// not even inside a longer name like "Ticket-First-Second_1.webp".
+const named = [];
+const walk = rel => fs.readdirSync(path.join(root, rel), { withFileTypes: true }).forEach(e => {
+  const r = `${rel}/${e.name}`;
+  if (secret.split(/\s+/).some(w => w.length >= 3 && e.name.toLowerCase().includes(w.toLowerCase()))) named.push(r);
+  if (e.isDirectory()) walk(r);
+});
+for (const dir of ["BMusic", "images"]) if (fs.existsSync(path.join(root, dir))) walk(dir);
+if (named.length) throw new Error(`${named.length} file name(s) contain her second name: rename them and build again.`);
+
 for (const dir of ["BMusic", "images"]) {
   const from = path.join(root, dir);
   if (fs.existsSync(from)) fs.cpSync(from, path.join(root, "dist", dir), { recursive: true });

@@ -1,8 +1,8 @@
 /* =========================================================
-   Date With Me, Please! · the login / sign-up card (account page and admin page)
+   Date With Me, Please! · the login / sign-up card (account page: the one login for creators and the admin)
    Needs Mascot (layouts/booking/js/core/mascot.js) and Api (js/api.js).
 
-     new LoginCard(el, { area: "admin", allowSignup: false, start: "login", onDone: user => … })
+     new LoginCard(el, { allowSignup: true, start: "login", note: "", onDone: user => … })
 
    The bear: happy while waiting, covers its eyes while you type the password,
    thinks while the server checks, gets angry for a moment on a wrong login.

@@ -33,24 +33,15 @@
   }
   // Any 401/403 from an admin call: the session ended, so back to the login
   function guard(res) {
-    if (res.status === 401 || res.status === 403) { showLogin("Your admin session ended. Log in again."); return false; }
+    if (res.status === 401 || res.status === 403) { Api.goLogin("admin"); return false; }
     return true;
   }
 
-  // ---------- login gate ----------
+  // ---------- login: the one login page for everyone (account/), which sends admins back here ----------
   function showGate(id) {
     $("#admin").hidden = true;
     $("#gate").hidden = false;
-    ["#loading", "#offline", "#auth"].forEach(s => { $(s).hidden = s !== id; });
-  }
-  function showLogin(note = "") {
-    new LoginCard($("#auth"), {
-      area: "admin",
-      allowSignup: false,
-      note: note || "Admin only. Log in to check payments and requests.",
-      onDone: showAdmin
-    });
-    showGate("#auth");
+    ["#loading", "#offline"].forEach(s => { $(s).hidden = s !== id; });
   }
   function showAdmin(user) {
     $("#adminName").textContent = user.displayName || user.username;
@@ -556,11 +547,11 @@
 
   $("#logoutBtn").addEventListener("click", async () => {
     await Api.logout();
-    showLogin("You're logged out. See you soon 💗");
+    location.href = "../account/index.html";
   });
 
   if (!(await Api.live())) return showGate("#offline");
   const user = await Api.me();
   if (user && user.role === "admin") showAdmin(user);
-  else showLogin(user ? "You're logged in as a creator. Log in with the admin account to continue." : "");
+  else Api.goLogin("admin");   // logged out, or a creator: the login page explains
 })();

@@ -32,5 +32,24 @@ const Api = {
   },
 
   me: async () => (await Api.call("GET", "/api/account/me")).data.user || null,
-  logout: () => Api.call("POST", "/api/account/logout")
+  logout: () => Api.call("POST", "/api/account/logout"),
+
+  // One login page for everyone (account/). A page that needs a login sends people there with
+  // ?next=<page>; after logging in they come back to the exact address they left (hash included).
+  RETURN: "dwmp-after-login",
+  goLogin(next, hash = "") {
+    try { sessionStorage.setItem(Api.RETURN, location.href); } catch {}
+    location.replace(Api.url(`/account/index.html?next=${next}${hash}`));
+  },
+  // Where to go after logging in: the saved address if it is on this site and in the `next` page's
+  // folder (so a link can't send people anywhere else), otherwise that page's start.
+  backTo(next) {
+    let saved = "";
+    try { saved = sessionStorage.getItem(Api.RETURN) || ""; sessionStorage.removeItem(Api.RETURN); } catch {}
+    try {
+      const u = new URL(saved);
+      if (u.origin === location.origin && u.pathname.startsWith(`/${next}/`)) return u.href;
+    } catch {}
+    return Api.url(`/${next}/index.html`);
+  }
 };

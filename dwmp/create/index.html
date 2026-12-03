@@ -24,7 +24,16 @@
   </nav>
 </header>
 
-<main class="create" id="creator" data-booking="../layouts/booking/index.html">
+<!-- Making an invitation needs an account (js/create-gate.js): logged out, it sends people to the login. -->
+<main class="auth-page" id="createGate">
+  <p class="auth-loading" id="gateLoading">Loading… 💗</p>
+  <div class="card auth-offline" id="gateOffline" hidden>
+    <h1>Almost! 🙈</h1>
+    <p>Making an invitation needs a free account, and accounts only work on the live site. You can still <a href="../layouts/booking/index.html">try the demo</a>.</p>
+  </div>
+</main>
+
+<main class="create" id="creator" data-booking="../layouts/booking/index.html" hidden>
   <div class="create-head">
     <span class="eyebrow">Layout · The Booking</span>
     <h1>Make it <span class="hl">yours</span></h1>
@@ -320,12 +329,13 @@
 
 <footer class="foot">
   <p>Made with 💗 by Date With Me, Please!</p>
-  <p class="small">Your draft always stays in this browser. Logged in, it also saves to your account, so you can keep editing on any device.</p>
+  <p class="small">Your work saves to your account, so you can keep editing on any device.</p>
 </footer>
 
 <script src="../layouts/booking/js/config.js"></script>
 <script src="../layouts/booking/js/core/name-lock.js"></script>
 <script src="../layouts/booking/js/core/link-data.js"></script>
 <script src="../js/api.js"></script>
+<script src="../js/create-gate.js"></script>
 <script src="../js/create.js"></script>
 <script src="../js/nav-account.js"></script>

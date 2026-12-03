@@ -1,6 +1,8 @@
 # Plan: accounts, paid invitations + admin page (Date With Me, Please!)
 
 > **Status (2026-12-01):** P0.1–P0.7 built and tested end to end on the local MySQL (sign up → save → pay → approve → the real link works; unpaid links show PREVIEW). P1 and P2 built and tested too. What's left: going live (P0.8: a MySQL on the internet, Cloudflare setup, `npm run upload-hannah -- --remote`, a test on a real phone), and P3 later. Sorted by priority: **P0** has to work before anyone can pay, **P1** comes right after launch, **P2** is nice to have, **P3** is for later.
+>
+> **Changed (2026-12-03): one login, creating needs an account.** The home page is the "how it works" page: anyone can try the demo, but **Create yours** needs an account (the creator sends logged-out visitors to sign up and brings them back to the same address afterwards; `js/create-gate.js`). There is **one login page** (`account/`) for creators and the admin: an admin who logs in goes straight to the admin page, a creator to My invitations. The admin page has no login of its own any more; logged out it sends you to `account/?next=admin` and back. The header link reads "Admin" for the admin.
 > Legend: [x] built · [ ] not built · [?] your choice
 
 ## The idea in one minute

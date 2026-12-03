@@ -2,7 +2,9 @@
    Date With Me, Please! · account page
    Logged out: the login / sign-up card (#signup in the address opens sign up).
    Logged in: "My invitations", one card per invitation with its status and buttons.
-   ?next=create sends them back to the creator after logging in.
+   This is the only login on the site, for creators and the admin alike:
+   ?next=create (the creator needs an account) and ?next=admin (the admin page) send them back
+   to where they came from after logging in; with no next, an admin goes to the admin page.
    The list checks again every 30 seconds while the page is open, so "Approved ✅" shows up
    without reloading.
    ========================================================= */
@@ -15,7 +17,7 @@ window.reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DRAFT_DAYS = 180;   // the admin can delete drafts nobody touched for this long (dwmp/server/admin.js)
   const show = id => ["#loading", "#offline", "#auth", "#mine"].forEach(s => { $(s).hidden = s !== id; });
   const next = new URLSearchParams(location.search).get("next");
-  const NEXT = { create: "../create/index.html" };   // only known pages, so the link can't send people elsewhere
+  const NEXT = ["create", "admin"];   // only known pages, so the link can't send people elsewhere
   const CREATE = "../create/index.html";
   let user = null, poll = 0, known = {};   // known: id → status, to notice changes between checks
 
@@ -183,15 +185,26 @@ window.reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function showLogin() {
     user = null;
     clearInterval(poll);
+    const notes = {
+      create: "Make a free account (or log in) to create your invitation. Your work saves there.",
+      admin: "Log in with the admin account."
+    };
     new LoginCard($("#auth"), {
-      start: location.hash === "#signup" ? "signup" : "login",
-      note: next === "create" ? "Log in or make an account to save your invitation and get your real link." : "",
-      onDone: u => {
-        if (NEXT[next]) location.href = NEXT[next];
-        else { history.replaceState(null, "", location.pathname); showMine(u); }
-      }
+      start: location.hash === "#signup" && next !== "admin" ? "signup" : "login",
+      allowSignup: next !== "admin",
+      note: notes[next] || "",
+      onDone: afterLogin
     });
     show("#auth");
+  }
+
+  // Logged in: back to the page that asked (admin page only for admins), else admins to the admin page
+  function afterLogin(u) {
+    if (next === "create") return location.replace(Api.backTo("create"));
+    if (u.role === "admin" && (next === "admin" || !NEXT.includes(next))) return location.replace(Api.backTo("admin"));
+    history.replaceState(null, "", location.pathname);
+    showMine(u);
+    if (next === "admin") note("The admin page is for the admin account only. Here are your invitations.");
   }
 
   $("#logoutBtn").addEventListener("click", async () => {
@@ -204,5 +217,8 @@ window.reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (!(await Api.live())) return show("#offline");
   const me = await Api.me();
-  if (me) showMine(me); else showLogin();
+  if (!me) return showLogin();
+  // Already logged in: a page that sent them here gets them straight back
+  if (NEXT.includes(next)) return afterLogin(me);
+  showMine(me);
 })();

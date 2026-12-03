@@ -604,7 +604,6 @@ CONFIG.home = {
   },
   // The 🎵 Covers screen (js/steps/covers.js). Files in media/covers/ (copies of the Video/ folder).
   // length = shown before the file loads. Listed in play order (song-2 is part 1 of "12:51", so it goes first).
-  // Piano cover #4: song name not known yet.
   covers: {
     title: "Covers 🎵",
     hint: "Songs and piano, just for you. The background music takes a break while one plays.",
@@ -626,7 +625,7 @@ CONFIG.home = {
       { src: "media/covers/piano-1.mp4", poster: "media/covers/piano-1.webp", title: "River Flows in You · Yiruma", length: "0:41", note: "Live recital · front row 💗" },
       { src: "media/covers/piano-2.mp4", poster: "media/covers/piano-2.webp", title: "Pasilyo · SunKissed Lola", length: "0:40", note: "Live recital · front row 💗" },
       { src: "media/covers/piano-3.mp4", poster: "media/covers/piano-3.webp", title: "From The Start · Laufey", length: "0:39", note: "Live recital · front row 💗" },
-      { src: "media/covers/piano-4.mp4", poster: "media/covers/piano-4.webp", title: "Piano cover #4", length: "0:35", note: "Live recital · front row 💗" }
+      { src: "media/covers/piano-4.mp4", poster: "media/covers/piano-4.webp", title: "Golden Hour · JVKE", length: "0:35", note: "Live recital · front row 💗" }
     ]
   },
   // Under the ticket (the first time) and in the secret room

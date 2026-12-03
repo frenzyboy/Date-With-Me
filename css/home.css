@@ -318,9 +318,6 @@
 .ol-when { display: grid; gap: 0; }
 .ol-when small { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
 .ol-when b { font-size: 1rem; line-height: 1.2; }
-.ol-done { font-family: var(--mono); font-size: 11px; color: var(--stamp); min-height: 1em; }
-.ol-env.is-open .ol-flap { transform: scaleY(.35); }
-.ol-env.is-open .ol-seal { opacity: .45; transform: scale(.8); }
 .ol-env.opening .ol-flap { animation: flapOpen .45s ease forwards; }
 .ol-env.opening .ol-seal { animation: sealPop .45s ease forwards; }
 @keyframes flapOpen { to { transform: scaleY(-1); } }

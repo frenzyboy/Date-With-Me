@@ -54,20 +54,16 @@ class OpenWhen {
       const b = el("button", { type: "button", className: "ol-env" },
         el("span", { className: "ol-flap" }),
         el("span", { className: "ol-seal", textContent: L.emo }),
-        el("span", { className: "ol-when" }, el("small", { textContent: "Open when…" }), el("b", { textContent: this.home.text(L.when) })),
-        el("span", { className: "ol-done" }));
+        el("span", { className: "ol-when" }, el("small", { textContent: "Open when…" }), el("b", { textContent: this.home.text(L.when) })));
       b.dataset.id = L.id;
       b.addEventListener("click", () => this.read(L, b));
       grid.appendChild(b);
     });
   }
 
+  // The envelopes always look sealed again, even after she read one (Keepsake still notes it for the Inbox)
   refresh() {
-    $$("#olGrid .ol-env").forEach(b => {
-      const done = this.home.keep.wasOpened(b.dataset.id);
-      b.classList.toggle("is-open", done);
-      $(".ol-done", b).textContent = done ? `✓ ${this.home.text(this.cfg.opened)}` : "";
-    });
+    $$("#olGrid .ol-env").forEach(b => b.classList.remove("opening"));
   }
 
   async read(L, btn) {

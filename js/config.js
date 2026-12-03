@@ -521,7 +521,6 @@ CONFIG.home = {
   letters: {
     title: "Open when… ✉️",
     hint: "Letters for different moods. Open the one that fits today.",
-    opened: "opened",
     close: "Fold it back ✉️",
     sign: "— {me} 💗",
     list: [
@@ -534,13 +533,12 @@ CONFIG.home = {
           "Now think of something small and nice: warm blankets, rain outside, the smell of coffee in the morning, our date.", "Close your eyes. Good night. 🌙"] },
       { id: "miss", emo: "💭", when: "you miss me",
         text: ["You miss me? Good. I mean, not good. But also… good. 😌", "Here's a secret: I probably miss you more. I just pretend to be cool about it.",
-          "Go play one of the covers, I recorded them thinking of you. Or send me a message. I'll answer faster than you think."] },
+          "Go play one of your covers. I saved them here so your voice is always one tap away, for you and for me. Or send me a message. I'll answer faster than you think."] },
       { id: "bad", emo: "😤", when: "you had a bad day",
         text: ["Okay. Who do I need to fight? {Bear} is ready. {Bear} has been practicing.", "Seriously though, I'm sorry today was bad. You didn't deserve it.",
           "Tomorrow is a new day, and you get a new lily for coming back here. That's a deal.", "Now go eat something good, and let me know when you're home safe."] },
       { id: "laugh", emo: "😂", when: "you need a laugh",
-        text: ["Why did the bear dissolve in water? Because it was polar. 🐻‍❄️", "What do you call a sleeping bull? A bulldozer.",
-          "Why don't eggs tell jokes? They'd crack each other up.", "If none of these worked, picture {me} trying to look cool on our date. There. You laughed."] },
+        text: ["What do you call a bear with no teeth? A gummy bear. 🐻", "Still not laughing? Then just picture me trying to look cool on our date. There, you smiled. 😄"] },
       { id: "happy", emo: "✨", when: "you're happy",
         text: ["You're happy! That's my favourite version of you.", "Whatever made you smile today, I hope it happens again tomorrow.",
           "And if I'm even a tiny part of the reason… tell me. I'll pretend I didn't do it on purpose."] }
@@ -551,6 +549,7 @@ CONFIG.home = {
   // {day} in stamp = the day she used it ({date} is already the date of the booking).
   // SAMPLE COUPONS: change them, add or remove.
   coupons: {
+    enabled: false,   // false = the Coupons tile is hidden (turned off for now)
     title: "Coupons 🎫",
     hint: "Valid forever. No fine print. Well, a little fine print.",
     redeem: "Use it",

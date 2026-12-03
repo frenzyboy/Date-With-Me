@@ -154,6 +154,7 @@ class HannahHome {
 
   addTile(t) {
     if (!this.go[t.id] || $(`#homeTiles .tile-${t.id}`)) return;
+    if (this.cfg[t.id] && this.cfg[t.id].enabled === false) return;   // a feature turned off in CONFIG.home
     const b = Object.assign(document.createElement("button"), { type: "button", className: `tile home-tile tile-${t.id}` });
     b.innerHTML = `<span class="emo" aria-hidden="true"></span><span class="t"></span><span class="s"></span>`;
     b.tile = t;

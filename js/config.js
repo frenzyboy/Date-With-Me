@@ -460,7 +460,8 @@ CONFIG.home = {
     { id: "room",   emo: "🚪", t: "Secret room", s: "Letters, doors and a frog" }
   ],
   // The 🎵 Covers screen (js/steps/covers.js). Files in media/covers/ (copies of the Video/ folder).
-  // length = shown before the file loads. Titles are placeholders: put the real song names here.
+  // length = shown before the file loads. Listed in play order (song-2 is part 1 of "12:51", so it goes first).
+  // Piano cover #4: song name not known yet.
   covers: {
     title: "Covers 🎵",
     hint: "Songs and piano, just for you. The background music takes a break while one plays.",
@@ -473,15 +474,15 @@ CONFIG.home = {
     recitalDone: "That's the whole recital. Encore? Press any key. 👏",
     big: "Watch it big ⛶",
     songs: [
-      { src: "media/covers/song-1.mp4", title: "Song cover #1", length: "0:43" },
-      { src: "media/covers/song-2.mp4", title: "Song cover #2", length: "1:01" },
-      { src: "media/covers/song-3.mp4", title: "Song cover #3", length: "1:00" },
-      { src: "media/covers/song-4.mp4", title: "Song cover #4", length: "1:00" }
+      { src: "media/covers/song-2.mp4", title: "12:51 (Part 1)", length: "1:01" },
+      { src: "media/covers/song-1.mp4", title: "12:51 (Part 2)", length: "0:43" },
+      { src: "media/covers/song-3.mp4", title: "Passenger Seat", length: "1:00" },
+      { src: "media/covers/song-4.mp4", title: "If I Were a Boy", length: "1:00" }
     ],
     piano: [
-      { src: "media/covers/piano-1.mp4", poster: "media/covers/piano-1.webp", title: "Piano cover #1", length: "0:41", note: "Live recital · front row 💗" },
-      { src: "media/covers/piano-2.mp4", poster: "media/covers/piano-2.webp", title: "Piano cover #2", length: "0:40", note: "Live recital · front row 💗" },
-      { src: "media/covers/piano-3.mp4", poster: "media/covers/piano-3.webp", title: "Piano cover #3", length: "0:39", note: "Live recital · front row 💗" },
+      { src: "media/covers/piano-1.mp4", poster: "media/covers/piano-1.webp", title: "River Flows in You · Yiruma", length: "0:41", note: "Live recital · front row 💗" },
+      { src: "media/covers/piano-2.mp4", poster: "media/covers/piano-2.webp", title: "Pasilyo · SunKissed Lola", length: "0:40", note: "Live recital · front row 💗" },
+      { src: "media/covers/piano-3.mp4", poster: "media/covers/piano-3.webp", title: "From The Start · Laufey", length: "0:39", note: "Live recital · front row 💗" },
       { src: "media/covers/piano-4.mp4", poster: "media/covers/piano-4.webp", title: "Piano cover #4", length: "0:35", note: "Live recital · front row 💗" }
     ]
   },

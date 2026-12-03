@@ -563,7 +563,13 @@
         <p class="small" id="homeIntro"></p>
       </div>
     </div>
-    <!-- Lilies, her favourite flower (LilyBouquet, CONFIG.home.lily) -->
+    <!-- Her visits (Keepsake, CONFIG.home.streak) and the note of the day (CONFIG.home.daily) -->
+    <div class="home-streak" id="homeStreak" aria-label="Your visits"></div>
+    <article class="daily-card">
+      <div class="daily-top"><span class="label" id="dailyTitle"></span><span class="small" id="dailyDate"></span></div>
+      <p class="daily-note" id="dailyNote"></p>
+    </article>
+    <!-- Lilies, her favourite flower (LilyBouquet, CONFIG.home.lily): one more opens each day she visits -->
     <article class="lily-card">
       <button class="lily-btn" id="lilyBtn" type="button" aria-label="A bouquet of lilies. Tap it."></button>
       <div class="lily-text">
@@ -573,6 +579,59 @@
       </div>
     </article>
     <div class="home-tiles" id="homeTiles" role="group" aria-label="Your place"></div>
+  </section>
+
+  <!-- "Open when…" letters (OpenWhen, CONFIG.home.letters) -->
+  <section class="card home-letters" id="homeLetters" hidden>
+    <span class="eyebrow">Letters</span>
+    <h2 tabindex="-1" id="olTitle"></h2>
+    <p class="small" id="olHint"></p>
+    <div class="ol-grid" id="olGrid"></div>
+    <article class="ol-letter" id="olLetter" hidden>
+      <span class="label" id="olWhen"></span>
+      <div class="ol-body" id="olBody"></div>
+      <p class="ol-sign" id="olSign"></p>
+      <button class="btn ghost" id="olClose" type="button"></button>
+    </article>
+    <div class="actions"><button class="btn ghost js-home" type="button"></button></div>
+  </section>
+
+  <!-- Coupons (Coupons, CONFIG.home.coupons) -->
+  <section class="card home-coupons" id="homeCoupons" hidden>
+    <span class="eyebrow">Coupons</span>
+    <h2 tabindex="-1" id="cpTitle"></h2>
+    <p class="small" id="cpHint"></p>
+    <div class="cp-list" id="cpList"></div>
+    <div class="actions"><button class="btn ghost js-home" type="button"></button></div>
+  </section>
+
+  <!-- Write to {me} (WriteBack, CONFIG.home.write) -->
+  <section class="card home-write" id="homeWrite" hidden>
+    <span class="eyebrow">Write back</span>
+    <h2 tabindex="-1" id="wbTitle"></h2>
+    <p class="small" id="wbHint"></p>
+    <div class="wb-box">
+      <textarea id="wbText" rows="6" aria-label="Your note"></textarea>
+      <div class="wb-foot"><span class="small" id="wbWhere"></span><span class="small wb-count" id="wbCount"></span></div>
+      <div class="wb-actions">
+        <button class="btn" id="wbSend" type="button" hidden></button>
+        <a class="btn" id="wbWa" href="#" target="_blank" rel="noopener"></a>
+      </div>
+      <p class="small wb-status" id="wbStatus" role="status" aria-live="polite"></p>
+    </div>
+    <span class="label" id="wbMineTitle"></span>
+    <ul class="wb-list" id="wbList"></ul>
+    <div class="actions"><button class="btn ghost js-home" type="button"></button></div>
+  </section>
+
+  <!-- 📬 Inbox: {me} only (Inbox, CONFIG.home.inbox) -->
+  <section class="card home-inbox" id="homeInbox" hidden>
+    <span class="eyebrow">Only you</span>
+    <h2 tabindex="-1" id="ibTitle"></h2>
+    <p class="small" id="ibHint"></p>
+    <p class="small" id="ibStatus" role="status" aria-live="polite"></p>
+    <div class="ib-list" id="ibList"></div>
+    <div class="actions"><button class="btn ghost js-home" type="button"></button></div>
   </section>
 
   <!-- My ticket -->
@@ -679,6 +738,7 @@
 <script src="js/core/confetti.js"></script>
 <script src="js/core/sfx.js"></script>
 <script src="js/core/progress.js"></script>
+<script src="js/core/keepsake.js"></script>
 <script src="js/core/buddy.js"></script>
 <script src="js/core/easter-egg.js"></script>
 <script src="js/core/share.js"></script>
@@ -703,5 +763,6 @@
 <script src="js/steps/minigames.js"></script>
 <script src="js/steps/lily.js"></script>
 <script src="js/steps/covers.js"></script>
+<script src="js/steps/home-extras.js"></script>
 <script src="js/steps/hannah-home.js"></script>
 <script src="js/app.js"></script>

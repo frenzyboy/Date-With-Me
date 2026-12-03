@@ -1,8 +1,11 @@
 /* =========================================================
    HannahHome: her own place after she said yes (PLAN-HANNAH.md).
    After a saved yes, the page opens here instead of the secret room.
-   Six tiles: My ticket, Try the invitation again (a replay), Photos,
-   Minigames (Minigames class), Covers (Covers class) and the Secret room (SecretRoom, unchanged).
+   Tiles (CONFIG.home.tiles): My ticket, Open when… (OpenWhen), Coupons, Write to {me} (WriteBack),
+   Photos, Covers (Covers), Minigames (Minigames), Try the invitation again (a replay) and the
+   Secret room (SecretRoom, unchanged); {me} also gets a 📬 Inbox (Inbox, owner only).
+   Under the greeting: her visit chips, the note of the day and the lilies that grow with her visits.
+   What she leaves (visits, coupons, notes, letters) is kept by Keepsake (js/core/keepsake.js).
    None of these screens are data-step sections, so Wizard.total doesn't change.
 
    Replay: the page reloads in "replay" mode (Progress.MODE) with its own saved
@@ -14,14 +17,29 @@ class HannahHome {
   constructor(app) {
     this.app = app;
     this.cfg = CONFIG.home;
-    this.screens = ["#home", "#homeTicket", "#homePhotos", "#homeGames", "#homeGame", "#homeCovers"].map(s => $(s));
+    this.screens = ["#home", "#homeTicket", "#homePhotos", "#homeGames", "#homeGame", "#homeCovers",
+      "#homeLetters", "#homeCoupons", "#homeWrite", "#homeInbox"].map(s => $(s));
+    this.keep = new Keepsake();
     this.seen = new Set();
     this.mascot = new Mascot($("#bearHome"), "happy");
     this.lily = new LilyBouquet(app, $("#lilyBtn"), $("#lilyNote"), $("#lilyHint"));
     this.games = new Minigames(app, this);
     this.covers = new Covers(app, this);
+    this.letters = new OpenWhen(this);
+    this.coupons = new Coupons(this);
+    this.write = new WriteBack(this);
+    this.inbox = new Inbox(this);
     this.photosBuilt = false;
     this.buildTiles();
+
+    // Her data arrived from the db (another phone) or the db went away: redraw what shows it
+    this.keep.onChange(() => { if (!$("#home").hidden) this.visits(); });
+    // {me}, on his own page: the 📬 Inbox tile (and #inbox opens it straight away)
+    this.keep.ready.then(() => {
+      if (!this.keep.isOwner) return;
+      this.addTile(this.cfg.inbox.tile);
+      if (location.hash === "#inbox") this.inbox.open();
+    });
 
     $$(".js-home").forEach(b => { b.textContent = this.text(this.cfg.back); b.addEventListener("click", () => this.open()); });
     $("#homeBtn").textContent = this.text(this.cfg.homeButton);
@@ -84,33 +102,66 @@ class HannahHome {
     set("#homeIntro", this.cfg.intro);
     set("#lilyTitle", this.cfg.lily.title);
     LilyBouquet.petals($("#home"));
-    $$("#homeTiles .tile").forEach((el, i) => {
-      $(".t", el).textContent = this.text(this.cfg.tiles[i].t);
-      $(".s", el).textContent = this.text(this.cfg.tiles[i].s);
+    $$("#homeTiles .tile").forEach(b => {
+      $(".t", b).textContent = this.text(b.tile.t);
+      $(".s", b).textContent = this.text(b.tile.s);
     });
+    // One visit per page load (Keepsake counts each day once)
+    if (!this.visited) { this.visited = true; this.newDay = this.keep.visit(); }
+    this.daily();
+    this.visits();
     this.show($("#home"));
-    this.lily.enter();
+    this.lily.enter(this.keep.stats().visits, this.newDay);
     this.app.progress.save();
   }
 
+  // The chips under the greeting: streak, visit days, lilies
+  visits() {
+    const { visits, streak } = this.keep.stats(), S = this.cfg.streak;
+    const n = Math.min(Math.max(visits, 1), LilyBouquet.COUNT);
+    const chips = [
+      streak > 1 ? S.row.replace("{streak}", streak) : null,
+      S.visits.replace("{visits}", Math.max(visits, 1)),
+      S.lilies.replace("{n}", n)
+    ].filter(Boolean);
+    $("#homeStreak").replaceChildren(...chips.map(c => Object.assign(document.createElement("span"), { className: "chip", textContent: this.text(c) })));
+    if (this.lily.started) this.lily.grow(n);
+  }
+
+  // The note of the day: a different one each day, going round the list
+  daily() {
+    const D = this.cfg.daily, today = Keepsake.today();
+    $("#dailyTitle").textContent = this.text(D.title);
+    $("#dailyDate").textContent = fmtDate(today, { weekday: "long", month: "long", day: "numeric" });
+    $("#dailyNote").textContent = this.text(D.notes[Keepsake.dayNo(today) % D.notes.length]);
+  }
+
   buildTiles() {
-    const go = {
+    this.go = {
       ticket: () => this.openTicket(),
+      letters: () => this.letters.open(),
+      coupons: () => this.coupons.open(),
+      write: () => this.write.open(),
       replay: () => this.startReplay(),
       photos: () => this.openPhotos(),
       games: () => this.games.openList(),
       covers: () => this.covers.open(),
-      room: () => this.app.room.open()
+      room: () => this.app.room.open(),
+      inbox: () => this.inbox.open()
     };
-    this.cfg.tiles.forEach(t => {
-      const b = Object.assign(document.createElement("button"), { type: "button", className: `tile home-tile tile-${t.id}` });
-      b.innerHTML = `<span class="emo" aria-hidden="true"></span><span class="t"></span><span class="s"></span>`;
-      $(".emo", b).textContent = t.emo;
-      $(".t", b).textContent = t.t;
-      $(".s", b).textContent = t.s;
-      b.addEventListener("click", () => go[t.id]());
-      $("#homeTiles").appendChild(b);
-    });
+    this.cfg.tiles.forEach(t => this.addTile(t));
+  }
+
+  addTile(t) {
+    if (!this.go[t.id] || $(`#homeTiles .tile-${t.id}`)) return;
+    const b = Object.assign(document.createElement("button"), { type: "button", className: `tile home-tile tile-${t.id}` });
+    b.innerHTML = `<span class="emo" aria-hidden="true"></span><span class="t"></span><span class="s"></span>`;
+    b.tile = t;
+    $(".emo", b).textContent = t.emo;
+    $(".t", b).textContent = this.text(t.t);
+    $(".s", b).textContent = this.text(t.s);
+    b.addEventListener("click", () => this.go[t.id]());
+    $("#homeTiles").appendChild(b);
   }
 
   // ---------- my ticket: the ticket image as it is, or the one the page draws if the file is missing

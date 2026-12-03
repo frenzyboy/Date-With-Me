@@ -436,12 +436,18 @@ CONFIG.home = {
   title: "Welcome back, {her} 💗",
   intro: "This is your place now. Pick anything, as often as you like. {Bear} keeps the key.",
   back: "← Back home",
-  // The lily bouquet under the greeting (lilies are her favourite). The first two bloom when she arrives,
-  // the third opens on her first tap; every tap after that shows the next note.
+  // The lily bouquet under the greeting (lilies are her favourite). It has 7 lilies: one more opens
+  // on every day she visits (Keepsake), and every tap shows the next note.
+  // {n} = lilies open, {left} = buds still closed.
   lily: {
     title: "Lilies, for you",
     first: "{me} heard lilies are your favourite. These ones never wilt. 🤍",
     hint: "Tap the lilies 🌸",
+    day: "Day {n}: a new lily opened, just for you. 🌸",
+    again: "{left} more to go. A new one opens every day you visit. 🌱",
+    full: "All 7 lilies are open. A whole bouquet, one visit at a time. 💐",
+    fullAgain: "Your bouquet is complete. It stays like this, forever in bloom. 🤍",
+    growHint: "Tap the lilies 🌸 · a new one opens each day you visit",
     notes: [
       "The last bud opened just for you. 🌸",
       "Fun fact: lilies stand for pure, honest love. No comment. 😌",
@@ -450,15 +456,153 @@ CONFIG.home = {
       "Still blooming. Just like the way he feels about you. 🤍"
     ]
   },
-  // The tiles, in order. id: ticket, replay, photos, games, room
+  // The tiles, in order. id: ticket, letters, coupons, write, photos, covers, games, replay, room
+  // ({me} also gets a 📬 Inbox tile, CONFIG.home.inbox, that only he can see)
   tiles: [
-    { id: "ticket", emo: "🎟️", t: "My ticket", s: "See it big, save it" },
-    { id: "replay", emo: "💌", t: "Try the invitation again", s: "Your real yes stays safe" },
-    { id: "photos", emo: "📷", t: "Photos", s: "All of them, no doors" },
-    { id: "games",  emo: "🎮", t: "Minigames", s: "Beat your best" },
-    { id: "covers", emo: "🎵", t: "Covers", s: "Songs and piano 🎶" },
-    { id: "room",   emo: "🚪", t: "Secret room", s: "Letters, doors and a frog" }
+    { id: "ticket",  emo: "🎟️", t: "My ticket", s: "See it big, save it" },
+    { id: "letters", emo: "✉️", t: "Open when…", s: "Letters for every mood" },
+    { id: "coupons", emo: "🎫", t: "Coupons", s: "Redeemable. Really." },
+    { id: "write",   emo: "📝", t: "Write to {me}", s: "He reads every one" },
+    { id: "photos",  emo: "📷", t: "Photos", s: "All of them, no doors" },
+    { id: "covers",  emo: "🎵", t: "Covers", s: "Songs and piano 🎶" },
+    { id: "games",   emo: "🎮", t: "Minigames", s: "Beat your best" },
+    { id: "replay",  emo: "💌", t: "Try the invitation again", s: "Your real yes stays safe" },
+    { id: "room",    emo: "🚪", t: "Secret room", s: "Letters, doors and a frog" }
   ],
+
+  // Visits (Keepsake): the chips under the greeting. {streak} = days in a row, {visits} = days visited.
+  streak: {
+    row: "🔥 {streak} days in a row",
+    visits: "💗 Visit day {visits}",
+    lilies: "🌸 {n}/7 lilies"
+  },
+
+  // A note for every day: the card on the home screen shows a different one each day
+  // (picked by the date, so the list goes round). SAMPLE TEXTS: change them to your own.
+  daily: {
+    title: "Today's note 💌",
+    notes: [
+      "You don't have to do anything special today. You're already someone's favourite person.",
+      "Reason I like you #1: the way you laugh at your own jokes before you finish them.",
+      "Drink some water. {me}'s orders. 💧",
+      "If today feels long, remember: it ends, and tomorrow you get another lily. 🌸",
+      "Someone out there replays your voice notes. (It's {me}.)",
+      "You make ordinary days feel like a plan.",
+      "Reason I like you #2: you're kind even when nobody is watching.",
+      "{Bear} says hi. {Bear} also says you look nice today. {Bear} is right.",
+      "Fun fact: you crossed {me}'s mind more times today than he'd admit.",
+      "Be proud of the small things you did today. He is.",
+      "Reason I like you #3: you make people around you feel safe.",
+      "Rest is productive too. Go easy on yourself today. 🤍",
+      "You're the best part of {me}'s phone screen time.",
+      "Whatever happens today, you still have a ticket to a date. 🎟️",
+      "Reason I like you #4: your taste in music (mostly). 🎵",
+      "Smile at least once today. Doctor's orders. Well, {me}'s orders.",
+      "You are allowed to take up space. Loudly, if you want.",
+      "Reason I like you #5: you remember the small things people say.",
+      "Today's forecast: 100% chance of {me} thinking about you. ☀️",
+      "Breathe in. Breathe out. You're doing better than you think.",
+      "Reason I like you #6: you're cute when you're sleepy. Don't argue.",
+      "Little reminder: lilies, songs and a bear are waiting for you here, any time.",
+      "You make the world a little softer.",
+      "Reason I like you #7: you said yes. 💗",
+      "Treat yourself to something small today. You've earned it.",
+      "If no one told you today: you're doing great.",
+      "Reason I like you #8: the way you talk about the things you love.",
+      "One day closer to our date. 📅",
+      "You're someone's reason to check their phone. (Still {me}.)",
+      "Reason I like you #9: you're you. That's the whole reason, really.",
+      "Good night in advance. Sleep well when it's time. 🌙"
+    ]
+  },
+
+  // "Open when…" letters. Each opens once into a letter from {me}; she can read them again any time.
+  // text = paragraphs. SAMPLE TEXTS: change them to your own.
+  letters: {
+    title: "Open when… ✉️",
+    hint: "Letters for different moods. Open the one that fits today.",
+    opened: "opened",
+    close: "Fold it back ✉️",
+    sign: "— {me} 💗",
+    list: [
+      { id: "sad", emo: "🌧️", when: "you're sad",
+        text: ["Hey. Come here for a second.", "You don't have to explain why you're sad. You don't even have to fix it right now. Some days are just heavy, and that's allowed.",
+          "But I want you to know something: you're not alone in it. If you want to talk, I'm one message away. If you don't, I'll just sit with you, even from far away.",
+          "It will pass. And when it does, I'll still be here."] },
+      { id: "sleep", emo: "🌙", when: "you can't sleep",
+        text: ["Can't sleep? Same, probably. I'm likely awake thinking about something you said.", "Put the phone a little further from your face. Take three slow breaths. In… and out.",
+          "Now think of something small and nice: warm blankets, rain outside, the smell of coffee in the morning, our date.", "Close your eyes. Good night. 🌙"] },
+      { id: "miss", emo: "💭", when: "you miss me",
+        text: ["You miss me? Good. I mean, not good. But also… good. 😌", "Here's a secret: I probably miss you more. I just pretend to be cool about it.",
+          "Go play one of the covers, I recorded them thinking of you. Or send me a message. I'll answer faster than you think."] },
+      { id: "bad", emo: "😤", when: "you had a bad day",
+        text: ["Okay. Who do I need to fight? {Bear} is ready. {Bear} has been practicing.", "Seriously though, I'm sorry today was bad. You didn't deserve it.",
+          "Tomorrow is a new day, and you get a new lily for coming back here. That's a deal.", "Now go eat something good, and let me know when you're home safe."] },
+      { id: "laugh", emo: "😂", when: "you need a laugh",
+        text: ["Why did the bear dissolve in water? Because it was polar. 🐻‍❄️", "What do you call a sleeping bull? A bulldozer.",
+          "Why don't eggs tell jokes? They'd crack each other up.", "If none of these worked, picture {me} trying to look cool on our date. There. You laughed."] },
+      { id: "happy", emo: "✨", when: "you're happy",
+        text: ["You're happy! That's my favourite version of you.", "Whatever made you smile today, I hope it happens again tomorrow.",
+          "And if I'm even a tiny part of the reason… tell me. I'll pretend I didn't do it on purpose."] }
+    ]
+  },
+
+  // Coupons she can redeem. uses = how many times (default 1). msg = the WhatsApp message to {me}.
+  // {day} in stamp = the day she used it ({date} is already the date of the booking).
+  // SAMPLE COUPONS: change them, add or remove.
+  coupons: {
+    title: "Coupons 🎫",
+    hint: "Valid forever. No fine print. Well, a little fine print.",
+    redeem: "Use it",
+    confirm: "Tap again to use it",
+    used: "Used",
+    left: "{n} left",
+    stamp: "USED · {day}",
+    tell: "Tell {me} on WhatsApp 💬",
+    doneCloud: "Done! {me} can see you used it. 💗",
+    doneLocal: "Done! Send it to {me} so he knows. 💗",
+    list: [
+      { id: "coffee", emo: "☕", t: "One coffee date", s: "My treat. You pick the place.", msg: "I'm using my coupon: one coffee date, your treat ☕" },
+      { id: "movie", emo: "🎬", t: "You pick the movie", s: "Zero complaints from me. Even if it's a sad one.", msg: "Coupon time 🎬 I'm picking the movie, no complaints!" },
+      { id: "food", emo: "🍜", t: "Street food run", s: "I pay. You just point at things.", msg: "I'm using my street food coupon 🍜 you pay, I point!" },
+      { id: "hug", emo: "🤗", t: "One long hug", s: "Redeemable anytime. Can be used 3 times.", uses: 3, msg: "I'm redeeming a hug coupon 🤗" },
+      { id: "call", emo: "📞", t: "A late-night call", s: "As long as you want. I won't fall asleep first.", uses: 2, msg: "Late-night call coupon 📞 tonight?" },
+      { id: "song", emo: "🎵", t: "A song cover of your choice", s: "Any song. I'll record it just for you.", msg: "I'm using my song coupon 🎵 the song is: " },
+      { id: "win", emo: "🏆", t: "Win one argument", s: "No questions asked. You're right, I'm wrong.", msg: "I'm using my win-an-argument coupon 🏆 I'm right!" },
+      { id: "photo", emo: "📸", t: "Personal photographer", s: "For a day. I'll take 100 photos until one is perfect.", msg: "Photographer coupon 📸 get ready!" }
+    ]
+  },
+
+  // "Write to {me}": her notes. With the db they are saved here and only he can read them;
+  // without it, Send opens WhatsApp with the note ready.
+  write: {
+    title: "Write to {me} 📝",
+    hint: "Anything at all: a reply to a letter, a song you want covered, a random thought at 2 a.m.",
+    placeholder: "Dear {me}…",
+    send: "Send 💌",
+    sendWa: "Send on WhatsApp 💬",
+    orWa: "or send it on WhatsApp 💬",
+    cloud: "Saved right here. Only {me} can read it.",
+    local: "This opens WhatsApp with your note ready to send. A copy stays here for you.",
+    sent: "Sent! {me} will read it soon. 💗",
+    sentWa: "Opening WhatsApp… your note is saved below too.",
+    empty: "Write something first. Even a 💗 counts.",
+    mine: "Your notes",
+    none: "Nothing yet. He's waiting. 👀"
+  },
+
+  // 📬 Inbox: only {me} sees this tile (the artifact's owner, on claude.ai). It shows what she left:
+  // visits, notes, coupons used and letters opened. Also opens with #inbox at the end of the link.
+  inbox: {
+    tile: { id: "inbox", emo: "📬", t: "Inbox", s: "Only you can see this" },
+    title: "Inbox 📬",
+    hint: "What she left here. Only you can see this screen.",
+    loading: "Loading… 💗",
+    empty: "Nothing yet. When she visits, writes or uses a coupon, it shows up here.",
+    offline: "The inbox only works on claude.ai, where her data is saved.",
+    you: "You (testing)",
+    someone: "Her"
+  },
   // The 🎵 Covers screen (js/steps/covers.js). Files in media/covers/ (copies of the Video/ folder).
   // length = shown before the file loads. Listed in play order (song-2 is part 1 of "12:51", so it goes first).
   // Piano cover #4: song name not known yet.

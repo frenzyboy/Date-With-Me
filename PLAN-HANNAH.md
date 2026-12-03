@@ -1,6 +1,6 @@
 # PLAN-HANNAH: Hannah's place
 
-> **Status (2026-12-02):** steps 1–6 built and tested in headless Edge (home screen and routing, my ticket, photos, replay, all 5 existing games standalone, memory match, scratch to reveal, feed the bear). Step 7: `node tools/build.mjs` passes and the dwmp build is byte-for-byte unchanged; published to the claude.ai artifact for testing (still private), Cloudflare Pages not deployed yet. Step 7 (covers) built with the recommended defaults: song covers as sound on a cassette player, piano covers as video cards, placeholder titles, no download, recording order. Added since: step 9 and step 9 (Date With Me, Please! as the starting page + Hannah's link in the admin), to do last. Used the recommended choices for the open ones: the name gate does not replay, the ticket image is shown as it is, Photos = the 4 batches + the ticket.
+> **Status (2026-12-02):** steps 1–6 built and tested in headless Edge (home screen and routing, my ticket, photos, replay, all 5 existing games standalone, memory match, scratch to reveal, feed the bear). Step 7: `node tools/build.mjs` passes and the dwmp build is byte-for-byte unchanged; published to the claude.ai artifact for testing (still private), Cloudflare Pages not deployed yet. Step 7 (covers) built with the recommended defaults: song covers as sound on a cassette player, piano covers as video cards, placeholder titles, no download, recording order. Added since: step 9 (Date With Me, Please! as the starting page + Hannah's link in the admin), to do last. Used the recommended choices for the open ones: the name gate does not replay, the ticket image is shown as it is, Photos = the 4 batches + the ticket.
 > Changed on the way: the ticket image was renamed to `images/hannah/ticket/ticket.webp` (its old name contained her second name; the build check missed it because of the `_1` after it, and now also checks file names). The image itself still shows her full name, and it is only 245 px wide.
 
 ## Goal
@@ -166,3 +166,16 @@ All are portrait phone videos (480×848 to 720×1280).
 4. **Ticket**: show the image you added as it is (recommended), or the live-rendered ticket?
 5. **Minigames**: which of the existing five, and which new ones (memory match, scratch to reveal, feed the bear)?
 6. **Photos**: only the 4 batches + the ticket, or also the Polaroid selfie and signature from her invitation?
+
+## Step 10: extras (built 2026-12-03)
+
+Chosen from the idea list: 1 "Open when…" letters, 2 a note for every day, 4 coupons, 6 lilies that grow, 10 she can write back, 11 visit streak.
+
+- **Keepsake** (`js/core/keepsake.js`, `Progress.EXTRAS`) keeps her visit days, coupons used, notes and letters opened, in the browser and, on claude.ai, in the artifact's db (`visitors/<her user id>`), merged both ways so nothing is lost.
+- **Home screen:** visit chips (🔥 days in a row, 💗 visit day, 🌸 lilies), a "Today's note" card (31 lines, a different one each day), and the bouquet now has 7 lilies: one opens per day she visits.
+- **New tiles:** ✉️ Open when… (6 letters), 🎫 Coupons (8, some usable more than once; two taps, then a stamp and a "Tell {me} on WhatsApp" link), 📝 Write to {me} (saved for him with the db, otherwise WhatsApp with the note ready; she keeps a copy), and 📬 Inbox for him only.
+- **All texts are samples** in `CONFIG.home.daily`, `.letters`, `.coupons`, `.write`: change them to your own words.
+
+**For the db to work** (notes and visits reaching him): she opens the claude.ai link signed in to claude.ai, and he invites her by email as an **Editor** in the share menu (claude.ai only lets the owner and Editors save data on a personal plan). Otherwise everything stays on her phone and WhatsApp carries notes and coupons. Set `CONFIG.share.whatsapp` to his number so WhatsApp opens his chat directly.
+
+Tested in headless Edge at phone size (29 checks: chips, streak, lilies by day, letters, coupons with multi-use, write without db, reload on the same day). Not testable here: the db path and the Inbox, which need claude.ai.

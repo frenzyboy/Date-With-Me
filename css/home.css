@@ -1,7 +1,8 @@
 /* =========================================================
    Her place (HannahHome): home screen tiles, my ticket, photos,
    minigames (Minigames + extra-games.js), the replay bar,
-   and the download button in the big photo viewer
+   the download button in the big photo viewer, and the extras (home-extras.js):
+   visit chips, note of the day, "open when" letters, coupons, write back, inbox
    ========================================================= */
 
 /* ---------- home screen tiles (two columns, the last one full width when it's alone) */
@@ -143,7 +144,8 @@
   .lily-svg { width: 118px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lily-flower .lp, .lily-flower .lily-stamens { transform: none; opacity: 1; }
+  .lily-flower.open .lp, .lily-flower.open .lily-stamens { transform: none; opacity: 1; }
+  .lily-flower .lp, .lily-flower .lily-stamens, .lily-flower .lily-bud { transition: none; }
 }
 
 /* ---------- scoreboard (games list) and top 5 (one game) */
@@ -273,3 +275,133 @@
 @media (prefers-reduced-motion: reduce) { .curtain { transition: none; } .key.live::after { animation: none; } }
 .stage { width: min(240px, 100%); }
 .stage-idle { z-index: 4; padding: 24px 24%; font-size: .95rem; line-height: 1.25; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+
+/* =========================================================
+   Extras (js/steps/home-extras.js, Keepsake)
+   ========================================================= */
+/* ---------- visit chips and the note of the day */
+.home-streak { display: flex; flex-wrap: wrap; gap: 6px; }
+.home-streak:empty { display: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  background: #fff; border: 1.5px solid var(--line); font-weight: 800; font-size: .85rem; color: var(--ink); white-space: nowrap;
+}
+.daily-card {
+  display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; background: #fff;
+  border: 1.5px dashed var(--accent); box-shadow: 0 6px 0 -3px var(--accent-soft);
+}
+.daily-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.daily-top .label { color: var(--accent); }
+.daily-note { margin: 0; font-weight: 700; font-size: 1.05rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+
+/* ---------- "open when…" letters: envelopes, then the letter */
+.ol-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ol-env {
+  position: relative; display: grid; align-content: start; justify-items: center; gap: 2px;
+  min-height: 138px; padding: 76px 10px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: linear-gradient(180deg, #fff 0%, #fff4f7 100%); cursor: pointer; overflow: hidden;
+  font: inherit; color: var(--ink); text-align: center; touch-action: manipulation;
+  box-shadow: 0 4px 0 -1px var(--line); transition: transform .15s ease;
+}
+.ol-env:hover { transform: translateY(-2px); }
+.ol-env:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ol-flap {
+  position: absolute; inset: 0 0 auto; height: 54px; background: var(--accent-soft);
+  clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transition: transform .45s ease;
+  border-bottom: 1px solid var(--line);
+}
+.ol-seal {
+  position: absolute; top: 28px; left: 50%; translate: -50% 0; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 20px; background: var(--accent); box-shadow: 0 2px 0 #a81f48, inset 0 0 0 3px #f06c93;
+  transition: transform .35s ease, opacity .35s ease;
+}
+.ol-when { display: grid; gap: 0; }
+.ol-when small { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.ol-when b { font-size: 1rem; line-height: 1.2; }
+.ol-done { font-family: var(--mono); font-size: 11px; color: var(--stamp); min-height: 1em; }
+.ol-env.is-open .ol-flap { transform: scaleY(.35); }
+.ol-env.is-open .ol-seal { opacity: .45; transform: scale(.8); }
+.ol-env.opening .ol-flap { animation: flapOpen .45s ease forwards; }
+.ol-env.opening .ol-seal { animation: sealPop .45s ease forwards; }
+@keyframes flapOpen { to { transform: scaleY(-1); } }
+@keyframes sealPop { 50% { transform: scale(1.25); } to { transform: scale(.2); opacity: 0; } }
+.ol-letter {
+  display: grid; gap: 10px; padding: 22px 20px 18px; border-radius: 6px; border: 1px solid #ecd3da;
+  background: #fffdf8; border-top: 4px solid var(--accent-soft);
+  box-shadow: 0 10px 24px -14px rgba(63, 18, 41, .45);
+}
+.ol-letter .label { color: var(--accent); }
+.ol-body { display: grid; gap: 10px; }
+.ol-body p { margin: 0; font-size: 1.05rem; line-height: 1.75; color: var(--ink); }
+.ol-sign { margin: 0; text-align: right; font-family: var(--display); font-size: 1.25rem; color: var(--accent); }
+.ol-letter .btn { justify-self: start; }
+.ol-letter.unfold { animation: unfold .5s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes unfold { from { transform: translateY(18px) scaleY(.6); opacity: 0; } }
+
+/* ---------- coupons: tickets with notches */
+.cp-list { display: grid; gap: 12px; }
+.coupon {
+  position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 4px 12px; align-items: center;
+  padding: 14px 16px 14px 14px; border-radius: 14px; border: 2px dashed var(--accent); overflow: hidden;
+  background:
+    radial-gradient(circle at 0 50%, var(--card) 9px, transparent 10px),
+    radial-gradient(circle at 100% 50%, var(--card) 9px, transparent 10px),
+    linear-gradient(135deg, #fff 0%, #fff1f5 100%);
+}
+.cp-emo { font-size: 34px; text-align: center; }
+.cp-text { display: grid; gap: 2px; }
+.cp-text b { font-size: 1.05rem; }
+.cp-left { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.cp-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.cp-actions .btn { min-height: 40px; padding-block: 8px; font-size: .95rem; }
+.cp-use.armed { background: var(--danger); }
+.cp-status { grid-column: 1 / -1; margin: 0; color: var(--stamp); font-weight: 700; }
+.cp-status:empty { display: none; }
+.coupon.is-used { border-color: var(--line); }
+.coupon.is-used .cp-emo, .coupon.is-used .cp-text { opacity: .55; }
+.cp-stamp {
+  position: absolute; right: 12px; top: 14px; transform: rotate(-8deg); pointer-events: none;
+  padding: 3px 10px; border: 2.5px solid var(--stamp); border-radius: 8px;
+  font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .08em; color: var(--stamp); background: rgba(255, 255, 255, .8);
+}
+.coupon.stamped .cp-stamp { animation: stampIn .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes stampIn { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } }
+.coupon.is-used .cp-text { padding-right: 96px; }
+.coupon a.btn, .home-write a.btn { text-decoration: none; }
+
+/* ---------- write to {me} */
+.wb-box { display: grid; gap: 8px; }
+.wb-box textarea {
+  width: 100%; min-height: 140px; resize: vertical; padding: 12px 14px; border-radius: 14px;
+  border: 2px solid var(--line); background: #fffdf8; font: 600 16px/1.6 var(--body); color: var(--ink);
+}
+.wb-box textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.wb-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wb-count { font-family: var(--mono); font-size: 11px; }
+.wb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wb-or { color: var(--accent); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.wb-status { margin: 0; color: var(--stamp); font-weight: 700; min-height: 1.2em; }
+.wb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wb-note { display: grid; gap: 4px; padding: 10px 14px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); }
+.wb-note p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.wb-none { padding: 6px 2px; }
+
+/* ---------- inbox ({me} only) */
+.ib-list { display: grid; gap: 12px; }
+.ib-card { display: grid; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1.5px solid var(--line); }
+.ib-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.ib-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ib-sec { display: grid; gap: 6px; }
+.ib-sec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ib-sec li:not(.wb-note) { font-size: .95rem; }
+.tile-inbox { border-style: dashed; }
+
+@media (max-width: 420px) {
+  .ol-grid { gap: 10px; }
+  .ol-env { min-height: 124px; }
+  .coupon { grid-template-columns: 44px minmax(0, 1fr); padding: 12px; }
+  .cp-emo { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ol-env.opening .ol-flap, .ol-env.opening .ol-seal, .ol-letter.unfold, .coupon.stamped .cp-stamp { animation: none; }
+}
